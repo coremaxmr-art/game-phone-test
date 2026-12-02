@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-width:540px;margin:auto;padding:14px 12px}h1{font:bold 28px Georgia;margin:0 0 12px}h2{margin:0 0 8px;font-size:22px}p{margin:6px 0}.card{background:#fffcf5;padding:12px;border-radius:10px;border:1px solid #c5bcaa}.arena{height:clamp(224px,50dvh,380px);position:relative;overflow:hidden;background:#e8eee5;border:1px solid #a2afa2;border-radius:8px;margin:10px 0;touch-action:none;user-select:none;-webkit-user-select:none}.arena[data-state="draw"]{background:#dce9cf;border:2px solid #426c45}svg{position:absolute;width:128px;height:128px;transform:translate(-50%,-50%)}button{touch-action:manipulation;background:#244737;color:white;border:0;border-radius:6px;padding:10px 14px;font:inherit;min-height:44px;width:100%;margin-top:8px}small{display:block;margin-top:9px;color:#4c584f}#result{font-weight:700}
-.series-mode{display:block;margin-top:10px} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px} th,td{border-bottom:1px solid #c5bcaa;text-align:left;padding:6px} th{min-width:78px} th:first-child{min-width:28px} textarea{width:100%;min-height:14em;margin-top:8px;font:13px monospace} #series-report{margin-top:12px} #series-progress:empty{display:none}</style></head><body><main><h1>Проверка дуэли</h1><section class="card"><h2 id="phase" aria-live="polite">Готов к раунду?</h2><p id="series-progress" aria-live="polite"></p>
+.series-mode{display:block;margin-top:10px} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px} th,td{border-bottom:1px solid #c5bcaa;text-align:left;padding:6px} th{min-width:78px} th:first-child{min-width:28px} textarea{width:100%;min-height:14em;margin-top:8px;font:13px monospace} #series-report{margin-top:12px} #series-progress:empty{display:none}#target[data-size="B"]{width:112px;height:112px}</style></head><body><main><h1>Проверка дуэли</h1><section class="card"><h2 id="phase" aria-live="polite">Готов к раунду?</h2><p id="series-progress" aria-live="polite"></p>
 <p id="duel-health" aria-live="polite" hidden></p><div id="arena" class="arena" data-state="idle"><svg id="target" hidden xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Тестовая мишень с зонами">
 <circle r="79" fill="#faf6e8" stroke="#706956"/>
 <g fill="#b0bfba" stroke="#43564d" stroke-width="0.8" stroke-linejoin="round">
@@ -20,11 +20,13 @@ body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-
 <option value="single">Один раунд</option>
 <option value="bot">Дуэль против бота</option>
 <option value="bot-series">Серия из 5 дуэлей против бота</option>
+<option value="size-comparison">Сравнение размеров</option>
 </select></label><button type="button" id="action">Начать</button></section>
 <section id="series-report" class="card" hidden><h2>Итоги серии</h2><p id="series-summary"></p><p>Координаты от центра мишени. Вправо и вниз — плюс. При пропуске указан ввод жеста.</p><div class="table-wrap"><table><thead><tr><th>№</th><th>Ввод</th><th>Зона</th><th>Δx, px</th><th>Δy, px</th><th>Сигнал → жест, мс</th><th>Мишень → клик, мс</th><th>Сигнал → клик, мс</th></tr></thead><tbody id="series-rows"></tbody></table></div><button type="button" id="copy-series">Скопировать результаты</button><p id="copy-status" aria-live="polite"></p><textarea readonly hidden id="copy-fallback" aria-label="Текст отчёта"></textarea></section><small>Гипотезы теста — стройный силуэт и окно касания 1000 мс после появления мишени.</small>
 <section id="duel-report" class="card" hidden>
 <h2>Отчёт дуэли</h2>
 <p id="duel-report-summary"></p>
+<p id="comparison-prompt" hidden></p>
 <details id="duel-report-details">
 <summary>Подробный журнал</summary>
 <textarea id="duel-report-text" readonly aria-label="Текст отчёта дуэли"></textarea>
@@ -106,8 +108,69 @@ const interruptSeries = document.querySelector('#interrupt-duel-series');
 let duelRun = null;
 let exchangeLog = null;
 
-function startDuelRun(limit) {
-  duelRun = { limit, duels: [], interrupted: false };
+const comparisonPairs = 5;
+const sizeVariants = [
+  { name: 'A', label: 'A · 128 px · точка 16 px' },
+  { name: 'B', label: 'B · 112 px · точка 14 px' }
+];
+const comparisonPrompt = document.querySelector('#comparison-prompt');
+const preferencePrompt = 'Где дуэль была интереснее? Где попадать было труднее и насколько попадания зависели от прицеливания, а не от случайности?';
+
+function pairPosition(pair, round) {
+  // One position per exchange. Both sizes reuse it even if one player skips the draw.
+  const route = duelRun.pairPositions[pair - 1];
+  if (route.length < round) {
+    const previous = route.at(-1);
+    const available = positions.filter(position => position !== previous);
+    route.push(available[Math.floor(Math.random() * available.length)]);
+  }
+  return route[round - 1];
+}
+
+function comparisonSummary() {
+  const lines = [];
+  for (const variant of sizeVariants) {
+    const entries = duelRun.duels.filter(entry => entry.variant === variant);
+    const finished = entries.filter(entry => entry.final);
+    const resolved = entries.flatMap(entry => entry.exchanges).filter(record => record.after);
+    const hits = resolved.filter(record => record.applied.includes('player'));
+    const nonlethal = hits.filter(record => record.after.bot > 0);
+    const zones = new Map();
+    const times = [];
+    for (const record of resolved) {
+      const zone = record.playerZone ?? 'Пропуск';
+      zones.set(zone, (zones.get(zone) ?? 0) + 1);
+      if (record.playerZone && record.clickFromTarget !== undefined) times.push(record.clickFromTarget);
+    }
+    const lengths = entries.map(entry => {
+      const count = entry.exchanges.filter(record => record.after).length;
+      return 'пара ' + entry.pair + ' — ' + count + (entry.final ? '' : ' (не завершена)');
+    });
+    const medianTime = median(times);
+    lines.push(
+      '',
+      variant.label,
+      '  Полных дуэлей: ' + finished.length + '/' + comparisonPairs +
+        ' | Закончились первым обменом: ' + finished.filter(entry => entry.exchanges.length === 1).length,
+      '  Завершённых обменов по дуэлям: ' + (lengths.join(', ') || '—'),
+      '  Нелетальных попаданий игрока: ' + nonlethal.length +
+        ' (с уроном: ' + nonlethal.filter(record => record.damage.bot > 0).length + ')' +
+        ' | Промахов: ' + (zones.get('Промах') ?? 0) + ' | Пропусков: ' + (zones.get('Пропуск') ?? 0),
+      '  Зоны касаний до применения урона: ' + ([...zones]
+        .filter(([zone]) => zone !== 'Промах' && zone !== 'Пропуск')
+        .map(([zone, count]) => zone + ' — ' + count).join(', ') || '—'),
+      '  Мишень → касание, медиана: ' + (medianTime === null ? '—' : medianTime.toFixed(1) + ' мс') +
+        ' | Касаний в окне: ' + times.length
+    );
+  }
+  return lines;
+}
+
+function startDuelRun(limit, comparison) {
+  duelRun = {
+    limit, duels: [], interrupted: false,
+    pairPositions: comparison ? Array.from({ length: comparisonPairs }, () => []) : null
+  };
   duelReportText.value = '';
   duelReportSummary.textContent = '';
   copyDuelStatus.textContent = '';
@@ -124,6 +187,7 @@ function startExchangeLog() {
     plannedBot: botPlan[(duel.round - 1) % botPlan.length],
     before: duel.health
   };
+  if (duel.log.variant) exchangeLog.position = pairPosition(duel.log.pair, duel.round);
   duel.log.exchanges.push(exchangeLog);
 }
 
@@ -172,11 +236,20 @@ function writeDuelReport() {
       '. Побед: ' + count('player') + ', поражений: ' + count('bot') + ', ничьих: ' + count('tie') + '. Обменов: ' + exchanges + '.' +
       (unfinished ? ' Незавершённых обменов: ' + unfinished + '.' : '') :
     duelOutcome[duelRun.duels[0].final.winner] + '. Обменов: ' + exchanges + '.';
+  const comparison = Boolean(duelRun.pairPositions);
+  const title = comparison ? 'GameDev · Сравнение размеров A и B' :
+    series ? 'GameDev · Серия из 5 дуэлей против бота' : 'GameDev · Дуэль против бота';
   duelReportSummary.textContent = summary;
-  const lines = [series ? 'GameDev · Серия из 5 дуэлей против бота' : 'GameDev · Дуэль против бота',
-    summary, 'Координаты от центра мишени в CSS-пикселях. Вправо и вниз — плюс. Знак «—» обозначает отсутствие записи.'];
+  const lines = [title, summary];
+  if (comparison) {
+    lines.push('Пять пар A → B. В пределах пары позиции и план бота совпадают по номеру обмена.',
+      'Сводка учитывает завершённые обмены, включая обмены прерванной дуэли. Нелетальное попадание засчитано, если у бота осталось здоровье.',
+      ...comparisonSummary(), '');
+  }
+  lines.push('Координаты от центра мишени в CSS-пикселях. Вправо и вниз — плюс. Знак «—» обозначает отсутствие записи.');
   for (const entry of duelRun.duels) {
-    lines.push('', 'Дуэль ' + entry.number);
+    const label = entry.variant ? ' · Пара ' + entry.pair + ' · ' + entry.variant.label : '';
+    lines.push('', 'Дуэль ' + entry.number + label);
     for (const record of entry.exchanges) {
       const { number, plannedBot, botCallback, playerResolved, playerZone, playerSkip, applied, tied } = record;
       const credited = (side, zone) => {
@@ -199,7 +272,8 @@ function writeDuelReport() {
       const separator = actionTimes.length === 2 && actionTimes[0][1] === actionTimes[1][1] ? ' = ' : ' → ';
       const chronology = actionTimes.map(([side, value]) => side + ' ' + time(value)).join(separator) || '—';
       lines.push(
-        '  Обмен ' + number + (!record.after ? ' · ' + (duelRun.interrupted ? 'прерван' : 'в процессе') : ''),
+        '  Обмен ' + number + (!record.after ? ' · ' + (duelRun.interrupted ? 'прерван' : 'в процессе') : '') +
+          (record.position ? ' · Позиция по плану: ' + record.position.join('% / ') + '%' : ''),
         '    Ввод: ' + (record.input ? inputNames[record.input] ?? 'Другой' : '—'),
         '    Сигнал → жест: ' + time(record.draw) + ' | Сигнал → мишень: ' + time(record.target) +
           ' | Сигнал → клик: ' + time(record.clickFromSignal) + ' | Мишень → клик: ' + time(record.clickFromTarget),
@@ -220,6 +294,7 @@ function writeDuelReport() {
       lines.push('  Дуэль ' + (duelRun.interrupted ? 'прервана' : 'ещё идёт') + '.');
     }
   }
+  if (comparison) lines.push('', preferencePrompt);
   duelReportText.value = lines.join('\n');
 }
 
@@ -227,6 +302,9 @@ function showDuelReport() {
   duelReport.hidden = !duelRun || (duelRun.limit === 1 && !duel.log.final);
   interruptSeries.hidden = !duelRun || duelRun.limit === 1 || duelRun.interrupted ||
     (duel.winner && !hasNextDuel());
+  comparisonPrompt.hidden = !duelRun?.pairPositions ||
+    !(duelRun.interrupted || (duel.winner && !hasNextDuel()));
+  if (!comparisonPrompt.hidden) comparisonPrompt.textContent = preferencePrompt;
   if (!duelReport.hidden) writeDuelReport();
 }
 
@@ -425,13 +503,20 @@ function start() {
     if (!continuingBotSeries) {
       resetJournal();
       seriesActive = mode.value === 'series';
-      const limit = mode.value === 'bot-series' ? 5 : mode.value === 'bot' ? 1 : 0;
-      if (limit) startDuelRun(limit);
+      const comparison = mode.value === 'size-comparison';
+      const limit = comparison ? comparisonPairs * sizeVariants.length :
+        mode.value === 'bot-series' ? 5 : mode.value === 'bot' ? 1 : 0;
+      if (limit) startDuelRun(limit, comparison);
       else duelRun = null;
     }
     duel = null;
     if (duelRun) {
-      const log = { number: duelRun.duels.length + 1, exchanges: [] };
+      const index = duelRun.duels.length;
+      const log = { number: index + 1, exchanges: [] };
+      if (duelRun.pairPositions) {
+        log.variant = sizeVariants[index % sizeVariants.length];
+        log.pair = Math.floor(index / sizeVariants.length) + 1;
+      }
       duelRun.duels.push(log);
       duel = { health: { player: 100, bot: 100 }, round: 0, winner: null, log };
       previousPosition = -1;
@@ -440,12 +525,16 @@ function start() {
   if (duel) {
     duel.round++;
     startExchangeLog();
+  } else {
+    exchangeLog = null;
   }
   showHealth();
   botRules.hidden = !duel;
   modeOption.hidden = true;
   const duelPrefix = duelRun?.limit > 1 ? 'Дуэль ' + duel.log.number + ' из ' + duelRun.limit + ' · ' : '';
-  progress.textContent = duel ? duelPrefix + 'Обмен ' + duel.round :
+  const variant = duel?.log.variant;
+  const pairPrefix = variant ? 'Пара ' + duel.log.pair + ' из ' + comparisonPairs + ' · ' + variant.label + ' · ' : '';
+  progress.textContent = duel ? duelPrefix + pairPrefix + 'Обмен ' + duel.round :
     seriesActive ? 'Раунд ' + (journal.length + 1) + ' из ' + seriesLength : '';
   clearTimeout(timer);
   clearTimeout(botTimer);
@@ -456,6 +545,7 @@ function start() {
   press = null;
   state = 'waiting';
   target.setAttribute('hidden', '');
+  target.dataset.size = variant?.name ?? '';
   arena.dataset.state = state;
   phase.textContent = 'Жди сигнала';
   detail.textContent = 'Поставь палец на игровое поле после сигнала.';
@@ -484,7 +574,7 @@ function showTarget(input) {
   gestureAt = performance.now();
   gestureInput = input;
   const available = positions.filter((_, index) => index !== previousPosition);
-  const position = available[Math.floor(Math.random() * available.length)];
+  const position = exchangeLog?.position ?? available[Math.floor(Math.random() * available.length)];
   previousPosition = positions.indexOf(position);
   target.style.left = position[0] + '%';
   target.style.top = position[1] + '%';
@@ -576,6 +666,6 @@ action.addEventListener('pointerup', event => {
 });
 action.addEventListener('click', start);
 mode.addEventListener('change', () => {
-  botRules.hidden = mode.value !== 'bot' && mode.value !== 'bot-series';
+  botRules.hidden = !['bot', 'bot-series', 'size-comparison'].includes(mode.value);
 });
 </script></body></html>
