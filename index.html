@@ -21,7 +21,13 @@ body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-
 <option value="bot">Дуэль против бота</option>
 <option value="bot-series">Серия из 5 дуэлей против бота</option>
 <option value="size-comparison">Сравнение размеров</option>
-</select></label><button type="button" id="action">Начать</button></section>
+<option value="aim-effect">Сбитый прицел · A/B</option>
+</select></label>
+<label id="effect-option" class="series-mode" hidden>Вариант
+  <select id="effect-variant"><option value="A">A · без сдвига</option><option value="B">B · со сдвигом</option></select>
+</label>
+<small id="effect-instructions" hidden>В первом обмене пропусти выстрел, чтобы бот попал в руку. Во втором свайпни и коснись мишени, когда появится приглашение к касанию. После дуэли пройди второй вариант. Гипотезы B — сдвиг на 14 CSS px за 180 мс. Окно касания в обоих вариантах — 1000 мс.</small>
+<button type="button" id="action">Начать</button></section>
 <section id="series-report" class="card" hidden><h2>Итоги серии</h2><p id="series-summary"></p><p>Координаты от центра мишени. Вправо и вниз — плюс. При пропуске указан ввод жеста.</p><div class="table-wrap"><table><thead><tr><th>№</th><th>Ввод</th><th>Зона</th><th>Δx, px</th><th>Δy, px</th><th>Сигнал → жест, мс</th><th>Мишень → клик, мс</th><th>Сигнал → клик, мс</th></tr></thead><tbody id="series-rows"></tbody></table></div><button type="button" id="copy-series">Скопировать результаты</button><p id="copy-status" aria-live="polite"></p><textarea readonly hidden id="copy-fallback" aria-label="Текст отчёта"></textarea></section><small>Гипотезы теста — стройный силуэт и окно касания 1000 мс после появления мишени.</small>
 <section id="duel-report" class="card" hidden>
 <h2>Отчёт дуэли</h2>
@@ -108,6 +114,101 @@ const interruptSeries = document.querySelector('#interrupt-duel-series');
 let duelRun = null;
 let exchangeLog = null;
 
+const effectMode = 'aim-effect';
+const handZone = 'Рука с пистолетом';
+const shiftDistance = 14;
+const shiftDuration = 180;
+const effectScenario = [
+  { time: 650, zone: handZone },
+  { time: 1450, zone: 'Промах' }
+];
+const effectOptions = document.querySelector('#effect-option');
+const effectVariant = document.querySelector('#effect-variant');
+const effectInstructions = document.querySelector('#effect-instructions');
+const effectQuestion = 'Помог ли видимый сдвиг понять, что прицел сбился, или он просто мешал?';
+const centeredTarget = 'translate(-50%, -50%)';
+let targetMotion = null;
+
+function updateEffectOptions() {
+  const betweenVariants = duelRun?.effect && duel.winner && hasNextDuel();
+  const visible = mode.value === effectMode && (!modeOption.hidden || betweenVariants);
+  effectOptions.hidden = !visible;
+  effectInstructions.hidden = mode.value !== effectMode;
+  if (betweenVariants) effectVariant.value = duel.log.effectVariant === 'A' ? 'B' : 'A';
+  effectVariant.disabled = Boolean(betweenVariants);
+}
+
+function effectForExchange(previous) {
+  const eligible = previous?.plannedBot.zone === handZone &&
+    previous.applied?.includes('bot') && previous.after.player > 0 && previous.after.bot > 0;
+  return {
+    eligible: Boolean(eligible),
+    shifted: false,
+    stationary: null
+  };
+}
+
+function resetTargetMotion() {
+  const pending = targetMotion;
+  targetMotion = null;
+  pending?.cancel();
+  target.style.transform = '';
+}
+
+function prepareShift(position) {
+  const audit = exchangeLog?.effect;
+  if (!audit) return false;
+  audit.appearance = performance.now() - signalAt;
+  audit.anchor = target.getBoundingClientRect().left;
+  if (!audit.eligible || duel.log.effectVariant !== 'B') return false;
+  if (typeof target.animate !== 'function') {
+    audit.animationUnavailable = true;
+    return false;
+  }
+  const offset = position[0] < 50 ? shiftDistance : -shiftDistance;
+  const shiftedTarget = centeredTarget + ' translateX(' + offset + 'px)';
+  state = 'settling';
+  arena.dataset.state = state;
+  phase.textContent = 'Дождись остановки мишени';
+  detail.textContent = '';
+  clearTimeout(timer);
+  const animation = target.animate(
+    [{ transform: centeredTarget }, { transform: shiftedTarget }],
+    { duration: shiftDuration, easing: 'ease-out', fill: 'forwards' }
+  );
+  targetMotion = animation;
+  animation.finished.then(() => {
+    if (targetMotion !== animation || state !== 'settling') return;
+    targetMotion = null;
+    target.style.transform = shiftedTarget;
+    animation.cancel();
+    audit.shifted = true;
+    openAim();
+  }, () => {
+    if (targetMotion !== animation || state !== 'settling') return;
+    targetMotion = null;
+    audit.animationUnavailable = true;
+    openAim();
+  });
+  return true;
+}
+
+function recordEffectWindow(audit) {
+  if (!audit) return;
+  audit.stationary = !target.getAnimations?.().some(animation => animation.pending || animation.playState === 'running');
+  audit.offset = target.getBoundingClientRect().left - audit.anchor;
+}
+
+function effectReportLine(audit) {
+  const stationary = audit.stationary === null ? 'окно не открывалось' : audit.stationary ? 'да' : 'нет';
+  const shifted = audit.shifted ? 'да' : audit.animationUnavailable ? 'недоступен' : 'нет';
+  const offset = audit.offset === undefined ? '—' : audit.offset.toFixed(1) + ' CSS px';
+  const visible = audit.appearance === undefined ? '—' : audit.appearance.toFixed(1) + ' мс';
+  return '    После засчитанного попадания в руку: ' + (audit.eligible ? 'да' : 'нет') +
+    ' | Сдвиг выполнен: ' + shifted + ' | Смещение при открытии: ' + offset +
+    ' | Мишень неподвижна при открытии: ' + stationary + ' | Сигнал → первое появление: ' + visible;
+}
+
 const comparisonPairs = 5;
 const sizeVariants = [
   { name: 'A', label: 'A · 128 px · точка 16 px' },
@@ -166,9 +267,9 @@ function comparisonSummary() {
   return lines;
 }
 
-function startDuelRun(limit, comparison) {
+function startDuelRun(limit, comparison, effect) {
   duelRun = {
-    limit, duels: [], interrupted: false,
+    limit, duels: [], interrupted: false, effect,
     pairPositions: comparison ? Array.from({ length: comparisonPairs }, () => []) : null
   };
   duelReportText.value = '';
@@ -188,6 +289,11 @@ function startExchangeLog() {
     before: duel.health
   };
   if (duel.log.variant) exchangeLog.position = pairPosition(duel.log.pair, duel.round);
+  if (duel.log.effectVariant) {
+    exchangeLog.effect = effectForExchange(duel.log.exchanges.at(-1));
+    exchangeLog.plannedBot = effectScenario[duel.round - 1] ?? exchangeLog.plannedBot;
+    exchangeLog.position = positions[(duel.round - 1) % positions.length];
+  }
   duel.log.exchanges.push(exchangeLog);
 }
 
@@ -238,9 +344,15 @@ function writeDuelReport() {
     duelOutcome[duelRun.duels[0].final.winner] + '. Обменов: ' + exchanges + '.';
   const comparison = Boolean(duelRun.pairPositions);
   const title = comparison ? 'GameDev · Сравнение размеров A и B' :
+    duelRun.effect ? 'GameDev · Сбитый прицел · A/B' :
     series ? 'GameDev · Серия из 5 дуэлей против бота' : 'GameDev · Дуэль против бота';
   duelReportSummary.textContent = summary;
   const lines = [title, summary];
+  if (duelRun.effect) {
+    lines.push('A — без сдвига. B — гипотеза: ' + shiftDistance + ' CSS px за ' + shiftDuration + ' мс.',
+      'Метка «Сигнал → мишень» означает открытие окна касания. Время до первого появления записано отдельно.',
+      'Полное окно касания в обоих вариантах: ' + windowMs + ' мс.');
+  }
   if (comparison) {
     lines.push('Пять пар A → B. В пределах пары позиции и план бота совпадают по номеру обмена.',
       'Сводка учитывает завершённые обмены, включая обмены прерванной дуэли. Нелетальное попадание засчитано, если у бота осталось здоровье.',
@@ -248,7 +360,8 @@ function writeDuelReport() {
   }
   lines.push('Координаты от центра мишени в CSS-пикселях. Вправо и вниз — плюс. Знак «—» обозначает отсутствие записи.');
   for (const entry of duelRun.duels) {
-    const label = entry.variant ? ' · Пара ' + entry.pair + ' · ' + entry.variant.label : '';
+    const label = entry.variant ? ' · Пара ' + entry.pair + ' · ' + entry.variant.label :
+      entry.effectVariant ? ' · Вариант ' + entry.effectVariant : '';
     lines.push('', 'Дуэль ' + entry.number + label);
     for (const record of entry.exchanges) {
       const { number, plannedBot, botCallback, playerResolved, playerZone, playerSkip, applied, tied } = record;
@@ -285,6 +398,8 @@ function writeDuelReport() {
         '    Урон получен: ' + health(record.damage) + ' | Здоровье до: ' + health(record.before) +
           ' | Здоровье после: ' + health(record.after)
       );
+      if (record.effect) lines.push(effectReportLine(record.effect) +
+        ' | Пропуск: ' + (!playerResolved ? '—' : playerZone ? 'нет' : 'да'));
     }
     if (entry.final) {
       lines.push('  Итог дуэли ' + entry.number + ': ' + duelOutcome[entry.final.winner] +
@@ -294,6 +409,7 @@ function writeDuelReport() {
       lines.push('  Дуэль ' + (duelRun.interrupted ? 'прервана' : 'ещё идёт') + '.');
     }
   }
+  if (duelRun.effect) lines.push('', effectQuestion);
   if (comparison) lines.push('', preferencePrompt);
   duelReportText.value = lines.join('\n');
 }
@@ -302,9 +418,10 @@ function showDuelReport() {
   duelReport.hidden = !duelRun || (duelRun.limit === 1 && !duel.log.final);
   interruptSeries.hidden = !duelRun || duelRun.limit === 1 || duelRun.interrupted ||
     (duel.winner && !hasNextDuel());
-  comparisonPrompt.hidden = !duelRun?.pairPositions ||
+  comparisonPrompt.hidden = !(duelRun?.pairPositions || duelRun?.effect) ||
     !(duelRun.interrupted || (duel.winner && !hasNextDuel()));
-  if (!comparisonPrompt.hidden) comparisonPrompt.textContent = preferencePrompt;
+  if (!comparisonPrompt.hidden) comparisonPrompt.textContent = duelRun.effect ? effectQuestion : preferencePrompt;
+  updateEffectOptions();
   if (!duelReport.hidden) writeDuelReport();
 }
 
@@ -326,6 +443,7 @@ copyDuel.addEventListener('click', async () => {
 interruptSeries.addEventListener('click', () => {
   if (interruptSeries.hidden) return;
   duelRun.interrupted = true;
+  if (duelRun.effect) resetTargetMotion();
   clearTimeout(timer);
   clearTimeout(botTimer);
   press = null;
@@ -504,9 +622,10 @@ function start() {
       resetJournal();
       seriesActive = mode.value === 'series';
       const comparison = mode.value === 'size-comparison';
-      const limit = comparison ? comparisonPairs * sizeVariants.length :
+      const effect = mode.value === effectMode;
+      const limit = effect ? 2 : comparison ? comparisonPairs * sizeVariants.length :
         mode.value === 'bot-series' ? 5 : mode.value === 'bot' ? 1 : 0;
-      if (limit) startDuelRun(limit, comparison);
+      if (limit) startDuelRun(limit, comparison, effect);
       else duelRun = null;
     }
     duel = null;
@@ -516,6 +635,9 @@ function start() {
       if (duelRun.pairPositions) {
         log.variant = sizeVariants[index % sizeVariants.length];
         log.pair = Math.floor(index / sizeVariants.length) + 1;
+      }
+      if (duelRun.effect) {
+        log.effectVariant = index ? (duelRun.duels[0].effectVariant === 'A' ? 'B' : 'A') : effectVariant.value;
       }
       duelRun.duels.push(log);
       duel = { health: { player: 100, bot: 100 }, round: 0, winner: null, log };
@@ -529,12 +651,13 @@ function start() {
     exchangeLog = null;
   }
   showHealth();
-  botRules.hidden = !duel;
+  botRules.hidden = !duel || duelRun.effect;
   modeOption.hidden = true;
   const duelPrefix = duelRun?.limit > 1 ? 'Дуэль ' + duel.log.number + ' из ' + duelRun.limit + ' · ' : '';
   const variant = duel?.log.variant;
   const pairPrefix = variant ? 'Пара ' + duel.log.pair + ' из ' + comparisonPairs + ' · ' + variant.label + ' · ' : '';
-  progress.textContent = duel ? duelPrefix + pairPrefix + 'Обмен ' + duel.round :
+  const effectPrefix = duel?.log.effectVariant ? 'Вариант ' + duel.log.effectVariant + ' · ' : '';
+  progress.textContent = duel ? duelPrefix + pairPrefix + effectPrefix + 'Обмен ' + duel.round :
     seriesActive ? 'Раунд ' + (journal.length + 1) + ' из ' + seriesLength : '';
   clearTimeout(timer);
   clearTimeout(botTimer);
@@ -546,6 +669,7 @@ function start() {
   state = 'waiting';
   target.setAttribute('hidden', '');
   target.dataset.size = variant?.name ?? '';
+  resetTargetMotion();
   arena.dataset.state = state;
   phase.textContent = 'Жди сигнала';
   detail.textContent = 'Поставь палец на игровое поле после сигнала.';
@@ -579,6 +703,11 @@ function showTarget(input) {
   target.style.left = position[0] + '%';
   target.style.top = position[1] + '%';
   target.removeAttribute('hidden');
+  if (!prepareShift(position)) openAim();
+}
+
+function openAim() {
+  recordEffectWindow(exchangeLog?.effect);
   state = 'aim';
   arena.dataset.state = state;
   phase.textContent = 'Коснись мишени';
@@ -667,5 +796,6 @@ action.addEventListener('pointerup', event => {
 action.addEventListener('click', start);
 mode.addEventListener('change', () => {
   botRules.hidden = !['bot', 'bot-series', 'size-comparison'].includes(mode.value);
+  updateEffectOptions();
 });
 </script></body></html>
