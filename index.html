@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameDev · Офлайн-дуэль</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameDev · 15 дуэлей</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-width:540px;margin:auto;padding:14px 12px}h1{font:bold 28px Georgia;margin:0 0 12px}h2{margin:0 0 8px;font-size:22px}p{margin:6px 0}.card{background:#fffcf5;padding:12px;border-radius:10px;border:1px solid #c5bcaa}.arena{height:clamp(224px,50dvh,380px);position:relative;overflow:hidden;background:#e8eee5;border:1px solid #a2afa2;border-radius:8px;margin:10px 0;touch-action:none;user-select:none;-webkit-user-select:none}.arena[data-state="draw"]{background:#dce9cf;border:2px solid #426c45}svg{position:absolute;width:128px;height:128px;transform:translate(-50%,-50%)}button{touch-action:manipulation;background:#244737;color:white;border:0;border-radius:6px;padding:10px 14px;font:inherit;min-height:44px;width:100%;margin-top:8px}small{display:block;margin-top:9px;color:#4c584f}#result{font-weight:700}
-.series-mode{display:block;margin-top:10px} .table-wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px} th,td{border-bottom:1px solid #c5bcaa;text-align:left;padding:6px} th{min-width:78px} th:first-child{min-width:28px} textarea{width:100%;min-height:14em;margin-top:8px;font:13px monospace} #series-report{margin-top:12px} #series-progress:empty{display:none}#target[data-size="B"]{width:112px;height:112px}</style></head><body><main><h1>Проверка дуэли</h1><section class="card"><h2 id="phase" aria-live="polite">Готов к раунду?</h2><p id="series-progress" aria-live="polite"></p>
-<p id="duel-health" aria-live="polite" hidden></p><div id="arena" class="arena" data-state="idle"><svg id="target" hidden xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Тестовая мишень с зонами">
+textarea{box-sizing:border-box;width:100%;min-height:12em;font:13px monospace}#report{margin-top:12px}#report label{display:block;margin-top:8px}#device{width:100%;font:inherit}
+</style></head><body><main><h1>15 дуэлей</h1>
+<section class="card"><h2 id="phase" aria-live="polite">Готов к дуэли?</h2><p id="series-progress">Выиграй как можно больше дуэлей.</p>
+<p id="duel-health" hidden></p><div id="arena" class="arena" data-state="idle"><svg id="target" hidden xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Тестовая мишень с зонами">
 <circle r="79" fill="#faf6e8" stroke="#706956"/>
 <g fill="#b0bfba" stroke="#43564d" stroke-width="0.8" stroke-linejoin="round">
 <path data-zone="Нога" d="M-16 18 L0 18 -3 65 -16 66 -21 63 Z M0 18 L16 18 22 62 17 66 5 65 Z"/>
@@ -15,56 +17,15 @@ body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-
 <path data-zone="Шляпа" fill="#ab855d" d="M-23 -54 L-13 -58 -10 -68 9 -68 13 -58 23 -55 23 -52 -23 -52 Z"/>
 <path data-zone="Пистолет" fill="#646e6a" d="M-48 6 L-27 6 -24 9 -26 15 -30 15 -30 10 -48 10 Z"/>
 </g><circle id="heart" cx="0" cy="-15" r="10" fill="#171916"/>
-</svg></div><div aria-live="polite"><p id="result"></p><p id="detail">В режиме «Два обмена» сначала дождись итога. Во втором обмене действуй по сигналу.</p></div><label id="mode-option" class="series-mode">Режим <select id="mode">
-<option value="first-look">Два обмена</option>
-<option value="series">Серия из 10 раундов</option>
-<option value="single">Один раунд</option>
-<option value="bot">Дуэль против бота</option>
-<option value="bot-series">Серия из 5 дуэлей против бота</option>
-<option value="size-comparison">Сравнение размеров</option>
-<option value="aim-effect">Точность · A/B</option>
-<option value="qa-loss">QA · Поражение</option>
-<option value="qa-tie">QA · Равное время (задано сценарием)</option>
-</select></label>
-<label id="effect-option" class="series-mode" hidden>Начать с варианта
-  <select id="effect-variant"><option value="A">A · без сдвига</option><option value="B">B · со сдвигом</option></select>
-</label>
-<small id="effect-instructions" hidden>Четыре пары. В первом обмене дождись итога. Во втором свайпни и коснись указанной зоны по приглашению.</small>
-<label id="first-answer" hidden>Что, по-твоему, произошло между первым и вторым обменом?
-<textarea id="observation" aria-label="Дословный ответ"></textarea></label>
-<button type="button" id="action">Начать</button></section>
-<section id="series-report" class="card" hidden><h2>Итоги серии</h2><p id="series-summary"></p><p>Координаты от центра мишени. Вправо и вниз — плюс. При пропуске указан ввод жеста.</p><div class="table-wrap"><table><thead><tr><th>№</th><th>Ввод</th><th>Зона</th><th>Δx, px</th><th>Δy, px</th><th>Сигнал → жест, мс</th><th>Мишень → клик, мс</th><th>Сигнал → клик, мс</th></tr></thead><tbody id="series-rows"></tbody></table></div><button type="button" id="copy-series">Скопировать результаты</button><p id="copy-status" aria-live="polite"></p><textarea readonly hidden id="copy-fallback" aria-label="Текст отчёта"></textarea></section><small>Гипотезы теста — стройный силуэт и окно касания 1000 мс после появления мишени.</small>
-<section id="duel-report" class="card" hidden>
-<h2>Отчёт дуэли</h2>
-<p id="duel-report-summary"></p>
-<p id="comparison-prompt" hidden></p>
-<details id="duel-report-details">
-<summary>Подробный журнал</summary>
-<textarea id="duel-report-text" readonly aria-label="Текст отчёта дуэли"></textarea>
-</details>
-<button type="button" id="copy-duel">Скопировать отчёт дуэли</button>
-<p id="copy-duel-status" aria-live="polite"></p>
-<button type="button" id="interrupt-duel-series" hidden>Прервать серию</button>
-</section>
-<small id="bot-rules" hidden>Гипотезы режима с ботом. На свайп даётся 2000 мс от сигнала, на касание — 1000 мс от появления мишени. Обе границы включены. При равном времени двух попаданий здоровье сохраняется. При разных временах оба попадания учитываются, пока у обеих сторон остаётся здоровье. Попадание в свободную руку пока даёт 0 урона. Сбитый прицел, смена руки, потеря оружия и шляпы учитываются в этом режиме только в описании зон. Бот повторяет заданную последовательность действий.</small>
-<section id="qa-report" class="card" hidden>
-<button id="copy-all" type="button">Скопировать общий отчёт</button>
-<button id="stop-qa" type="button" hidden>Прервать проверку</button>
-<label>Устройство и ориентация (по желанию) <input id="device"></label>
-<p id="all-status" aria-live="polite"></p>
-<textarea id="all-text" aria-label="Общий отчёт" readonly hidden></textarea>
-</section></main>
-<script>
-const arena = document.querySelector('#arena');
-const target = document.querySelector('#target');
-const heart = document.querySelector('#heart');
-const phase = document.querySelector('#phase');
-const action = document.querySelector('#action');
-const result = document.querySelector('#result');
-const detail = document.querySelector('#detail');
-const zones = [...target.querySelectorAll('[data-zone]')].reverse();
-const windowMs = 1000;
-const positions = [[30,30],[70,30],[30,70],[70,70]];
+</svg></div>
+<p id="result"></p><p id="detail">По сигналу проведи вверх, затем коснись мишени.</p>
+<button type="button" id="action">Начать сессию</button></section>
+<section id="report" class="card" hidden><h2>Отчёт сессии</h2><p id="report-summary"></p>
+<button type="button" id="copy-report">Скопировать отчёт</button>
+<p id="report-status" aria-live="polite"></p>
+<label>Модель устройства, ориентация и палец (по желанию)<input id="device" type="text"></label>
+<textarea readonly id="report-text" aria-label="Текст отчёта"></textarea></section>
+</main><script>
 const outcomes = {
   'Сердце': [100,'Здоровье цели исчерпано.'],
   'Голова': [100,'Здоровье цели исчерпано.'],
@@ -76,577 +37,6 @@ const outcomes = {
   'Свободная рука': [null,'Урон для этой зоны открыт.'],
   'Промах': [0,'Касание за пределами силуэта.']
 };
-
-let state = 'idle';
-let signalAt = 0;
-let shownAt = 0;
-let timer;
-let press;
-let previousPosition = -1;
-const mode = document.querySelector('#mode');
-const modeOption = document.querySelector('#mode-option');
-const duelHealth = document.querySelector('#duel-health');
-const botRules = document.querySelector('#bot-rules');
-const progress = document.querySelector('#series-progress');
-const report = document.querySelector('#series-report');
-const rows = document.querySelector('#series-rows');
-const summary = document.querySelector('#series-summary');
-const copy = document.querySelector('#copy-series');
-const fallback = document.querySelector('#copy-fallback');
-const copyStatus = document.querySelector('#copy-status');
-const seriesLength = 10;
-const columns = ['№','Ввод','Зона','Δx, px','Δy, px','Сигнал → жест, мс','Мишень → клик, мс','Сигнал → клик, мс'];
-const inputNames = {mouse:'Мышь',touch:'Касание',pen:'Перо'};
-let seriesActive = false;
-let journal = [];
-let gestureAt;
-let gestureInput;
-
-const drawWindowMs = 2000;
-// All bot times use the common signal as their origin.
-const botPlan = [
-  { time: 650, zone: 'Промах' },
-  { time: 1450, zone: 'Корпус' },
-  { time: 1500, zone: 'Шляпа' },
-  { time: 1100, zone: 'Нога' },
-  { time: 1750, zone: 'Корпус' }
-];
-let duel = null;
-let botTimer;
-let botAttempt;
-let playerAttempt;
-
-const duelReport = document.querySelector('#duel-report');
-const duelReportSummary = document.querySelector('#duel-report-summary');
-const duelReportDetails = document.querySelector('#duel-report-details');
-const duelReportText = document.querySelector('#duel-report-text');
-const copyDuel = document.querySelector('#copy-duel');
-const copyDuelStatus = document.querySelector('#copy-duel-status');
-const interruptSeries = document.querySelector('#interrupt-duel-series');
-let duelRun = null;
-let exchangeLog = null;
-
-const effectMode = 'aim-effect';
-const firstMode = 'first-look';
-const lossMode = 'qa-loss';
-const tieMode = 'qa-tie';
-const qaModes = [firstMode, effectMode, lossMode, tieMode];
-const aimZones = ['Сердце', 'Корпус', 'Сердце', 'Корпус'];
-const handZone = 'Рука с пистолетом';
-const shiftDistance = 14;
-const shiftDuration = 180;
-const effectScenario = [
-  { time: 650, zone: handZone },
-  { time: 1450, zone: 'Промах' }
-];
-const effectOptions = document.querySelector('#effect-option');
-const effectVariant = document.querySelector('#effect-variant');
-const effectInstructions = document.querySelector('#effect-instructions');
-const effectQuestion = 'Помог ли видимый сдвиг понять, что прицел сбился, или он просто мешал?';
-const version = 'GD-01-IPHONE-QA-01-R1';
-const sessions = [];
-let session;
-const answerBox = document.querySelector('#first-answer');
-const observation = document.querySelector('#observation');
-const allText = document.querySelector('#all-text');
-const allStatus = document.querySelector('#all-status');
-const stopQa = document.querySelector('#stop-qa');
-stopQa.addEventListener('click', () => interruptSeries.click());
-
-function startSession() {
-  session = { mode: mode.value, label: mode.selectedOptions[0].textContent, run: duelRun, journal, answer: null };
-  sessions.push(session);
-  document.querySelector('#qa-report').hidden = false;
-  answerBox.hidden = true;
-  observation.value = '';
-  allText.hidden = true;
-  allStatus.textContent = '';
-}
-
-function finishQaExchange(exchange) {
-  const kind = duelRun.kind;
-  const last = duel.round === (kind === lossMode ? 1 : 2);
-  duel.log.qaDone = last || Boolean(duel.winner);
-  const next = duel.log.qaDone && hasNextDuel();
-  modeOption.hidden = !duel.log.qaDone || next;
-  action.hidden = false;
-  action.textContent = !duel.log.qaDone ? 'Следующий обмен' : next ? 'Следующая попытка' : 'Повторить';
-  if (kind === firstMode && last) answerBox.hidden = false;
-  if (exchangeLog.scriptedWait && !last) {
-    detail.textContent = 'Нажми «Следующий обмен». После сигнала проведи вверх по полю, чтобы открыть мишень.';
-  }
-  if (kind === tieMode && last && !exchange.tied) {
-    detail.textContent = 'Повтори сценарий и попади в силуэт во втором обмене.';
-  }
-  if (kind === lossMode && last) detail.textContent = 'При повторе проверь стартовые 100 / 100.';
-  showDuelReport();
-}
-
-observation.addEventListener('input', () => { session.answer = observation.value; });
-
-const ms = value => Number.isFinite(value) ? Number(value.toFixed(3)) : null;
-
-function exportExchange(record) {
-  const complete = Boolean(record.after);
-  const validTap = Boolean(record.playerZone);
-  return {
-    обмен: record.number,
-    ввод: record.input ? inputNames[record.input] ?? record.input : null,
-    статус: complete ? 'завершён' : 'не завершён',
-    позиция_по_плану_проценты: record.position ?? null,
-    намеченная_зона: record.intended ?? null,
-    зона_касания: record.playerZone ?? null,
-    засчитанная_зона: record.applied?.includes('player') ? record.playerZone : null,
-    промах: complete ? record.playerZone === 'Промах' : null,
-    пропуск: complete ? record.playerZone === null : null,
-    причина_пропуска: record.playerSkip ?? null,
-    сигнал_касание_мс: validTap ? ms(record.clickFromSignal) : null,
-    окно_касание_мс: validTap ? ms(record.clickFromTarget) : null,
-    позднее_касание_от_окна_мс: !validTap ? ms(record.clickFromTarget) : null,
-    сигнал_открытие_мс: ms(record.target),
-    бот_по_сценарию: record.plannedBot,
-    здоровье_до: record.before,
-    здоровье_после: record.after ?? null,
-    равное_время: record.tied ?? null,
-    заданное_время_попаданий_мс: record.scriptedTime ?? null,
-    неподвижна_при_открытии: record.effect?.stationary ?? null,
-    сдвиг_выполнен: record.effect?.shifted ?? null,
-    сдвиг_CSS_px: ms(record.effect?.offset)
-  };
-}
-
-function qaComplete(run, entry) {
-  if (!entry.qaDone) return false;
-  const second = entry.exchanges[1];
-  if (run.kind === firstMode) return Boolean(second?.effect.shifted);
-  if (run.effect) {
-    if (!second?.playerResolved || !second.effect.eligible) return false;
-    if (second.effect.stationary === null) return second.playerZone === null;
-    return Boolean(second.effect.stationary && (entry.effectVariant === 'A' || second.effect.shifted));
-  }
-  if (run.kind === tieMode) return Boolean(second?.tied);
-  return entry.final?.winner === 'bot';
-}
-
-function accuracySummary(run) {
-  return run.order.map(variant => {
-    const started = run.duels.filter(entry => entry.effectVariant === variant);
-    const records = started.filter(entry => qaComplete(run, entry)).map(entry => exportExchange(entry.exchanges[1]));
-    const clicks = records.filter(record => record.окно_касание_мс !== null);
-    const count = predicate => records.length ? records.filter(predicate).length : null;
-    return {
-      вариант: variant,
-      начато: started.length,
-      попыток_с_результатом: records.length,
-      незавершённых_или_технически_невалидных: started.length - records.length,
-      совпадения: count(record => record.засчитанная_зона === record.намеченная_зона),
-      другая_зона: count(record => record.засчитанная_зона && record.засчитанная_зона !== record.намеченная_зона),
-      промахи: count(record => record.промах),
-      пропуски: count(record => record.пропуск),
-      касаний_для_медиан: clicks.length,
-      медиана_от_сигнала_мс: ms(median(clicks.map(record => record.сигнал_касание_мс))),
-      медиана_от_окна_мс: ms(median(clicks.map(record => record.окно_касание_мс)))
-    };
-  });
-}
-
-function exportSession(entry) {
-  const run = entry.run;
-  if (!run) return {
-    режим: entry.label,
-    статус: entry.journal.length === (entry.mode === 'series' ? seriesLength : 1) ? 'завершён' : 'не завершён',
-    попытки: entry.journal
-  };
-  const complete = run.duels.length === run.limit && run.duels.every(duel =>
-    run.kind ? qaComplete(run, duel) : Boolean(duel.final));
-  return {
-    режим: entry.label,
-    статус: complete && (run.kind !== firstMode || entry.answer?.trim()) ? 'завершён' :
-      run.interrupted ? 'не завершён, прерван' : 'не завершён',
-    ...(run.kind === firstMode ? { дословный_ответ: entry.answer } : {}),
-    ...(run.effect ? { порядок_в_паре: run.order, пар_по_плану: aimZones.length,
-      окно_мс: windowMs, размер_CSS_px: 128, сдвиг_B_CSS_px: shiftDistance,
-      длительность_сдвига_B_мс: shiftDuration, сводка: accuracySummary(run) } : {}),
-    попытки: run.duels.map(duel => ({
-      номер: duel.number,
-      пара: duel.qaPair !== undefined ? duel.qaPair + 1 : duel.pair ?? null,
-      вариант: duel.variant?.name ?? (run.effect ? duel.effectVariant : null),
-      статус: (run.kind ? qaComplete(run, duel) : duel.final) ? 'завершена' : 'не завершена',
-      исход_дуэли: duel.final ? duelOutcome[duel.final.winner] : null,
-      обмены: duel.exchanges.map(exportExchange)
-    }))
-  };
-}
-
-document.querySelector('#copy-all').addEventListener('click', async () => {
-  allText.value = JSON.stringify({
-    версия: version,
-    устройство_и_ориентация: document.querySelector('#device').value.trim() || null,
-    обозначение_null: 'данных нет или поле неприменимо',
-    проверки_в_порядке_запуска: sessions.map(exportSession)
-  }, null, 2);
-  try {
-    await navigator.clipboard.writeText(allText.value);
-    allText.hidden = true;
-    allStatus.textContent = 'Общий отчёт скопирован.';
-  } catch {
-    allText.hidden = false;
-    allText.focus();
-    allText.select();
-    allText.setSelectionRange(0, allText.value.length);
-    allStatus.textContent = 'Текст выделен. Скопируй его вручную.';
-  }
-});
-
-
-const centeredTarget = 'translate(-50%, -50%)';
-let targetMotion = null;
-
-function updateEffectOptions() {
-  const visible = mode.value === effectMode && !modeOption.hidden;
-  effectOptions.hidden = !visible;
-  effectInstructions.hidden = !visible;
-}
-
-function effectForExchange(previous) {
-  const eligible = previous?.plannedBot.zone === handZone &&
-    previous.applied?.includes('bot') && previous.after.player > 0 && previous.after.bot > 0;
-  return {
-    eligible: Boolean(eligible),
-    shifted: false,
-    stationary: null
-  };
-}
-
-function resetTargetMotion() {
-  const pending = targetMotion;
-  targetMotion = null;
-  pending?.cancel();
-  target.style.transform = '';
-}
-
-function prepareShift(position) {
-  const audit = exchangeLog?.effect;
-  if (!audit) return false;
-  audit.appearance = performance.now() - signalAt;
-  if (!audit.eligible) return false;
-  waitForAim();
-  audit.anchor = target.getBoundingClientRect().left;
-  if (duel.log.effectVariant === 'A') {
-    timer = setTimeout(openAim, shiftDuration);
-    return true;
-  }
-  if (typeof target.animate !== 'function') {
-    audit.animationUnavailable = true;
-    return false;
-  }
-  const offset = position[0] < 50 ? shiftDistance : -shiftDistance;
-  const shiftedTarget = centeredTarget + ' translateX(' + offset + 'px)';
-  const animation = target.animate(
-    [{ transform: centeredTarget }, { transform: shiftedTarget }],
-    { duration: shiftDuration, easing: 'ease-out', fill: 'forwards' }
-  );
-  targetMotion = animation;
-  animation.finished.then(() => {
-    if (targetMotion !== animation || state !== 'settling') return;
-    targetMotion = null;
-    target.style.transform = shiftedTarget;
-    animation.cancel();
-    audit.shifted = true;
-    openAim();
-  }, () => {
-    if (targetMotion !== animation || state !== 'settling') return;
-    targetMotion = null;
-    audit.animationUnavailable = true;
-    openAim();
-  });
-  return true;
-}
-
-function waitForAim() {
-  state = 'settling';
-  arena.dataset.state = state;
-  phase.textContent = 'Жди приглашения к касанию';
-  detail.textContent = '';
-  clearTimeout(timer);
-}
-
-function recordEffectWindow(audit) {
-  if (!audit) return;
-  audit.stationary = !target.getAnimations?.().some(animation => animation.pending || animation.playState === 'running');
-  audit.offset = target.getBoundingClientRect().left - audit.anchor;
-}
-
-function effectReportLine(audit) {
-  const stationary = audit.stationary === null ? 'окно не открывалось' : audit.stationary ? 'да' : 'нет';
-  const shifted = audit.shifted ? 'да' : audit.animationUnavailable ? 'недоступен' : 'нет';
-  const offset = audit.offset === undefined ? '—' : audit.offset.toFixed(1) + ' CSS px';
-  const visible = audit.appearance === undefined ? '—' : audit.appearance.toFixed(1) + ' мс';
-  return '    После засчитанного попадания в руку: ' + (audit.eligible ? 'да' : 'нет') +
-    ' | Сдвиг выполнен: ' + shifted + ' | Смещение при открытии: ' + offset +
-    ' | Мишень неподвижна при открытии: ' + stationary + ' | Сигнал → первое появление: ' + visible;
-}
-
-const comparisonPairs = 5;
-const sizeVariants = [
-  { name: 'A', label: 'A · 128 px · точка 16 px' },
-  { name: 'B', label: 'B · 112 px · точка 14 px' }
-];
-const comparisonPrompt = document.querySelector('#comparison-prompt');
-const preferencePrompt = 'Где дуэль была интереснее? Где попадать было труднее и насколько попадания зависели от прицеливания, а не от случайности?';
-
-function pairPosition(pair, round) {
-  // One position per exchange. Both sizes reuse it even if one player skips the draw.
-  const route = duelRun.pairPositions[pair - 1];
-  if (route.length < round) {
-    const previous = route.at(-1);
-    const available = positions.filter(position => position !== previous);
-    route.push(available[Math.floor(Math.random() * available.length)]);
-  }
-  return route[round - 1];
-}
-
-function comparisonSummary() {
-  const lines = [];
-  for (const variant of sizeVariants) {
-    const entries = duelRun.duels.filter(entry => entry.variant === variant);
-    const finished = entries.filter(entry => entry.final);
-    const resolved = entries.flatMap(entry => entry.exchanges).filter(record => record.after);
-    const hits = resolved.filter(record => record.applied.includes('player'));
-    const nonlethal = hits.filter(record => record.after.bot > 0);
-    const zones = new Map();
-    const times = [];
-    for (const record of resolved) {
-      const zone = record.playerZone ?? 'Пропуск';
-      zones.set(zone, (zones.get(zone) ?? 0) + 1);
-      if (record.playerZone && record.clickFromTarget !== undefined) times.push(record.clickFromTarget);
-    }
-    const lengths = entries.map(entry => {
-      const count = entry.exchanges.filter(record => record.after).length;
-      return 'пара ' + entry.pair + ' — ' + count + (entry.final ? '' : ' (не завершена)');
-    });
-    const medianTime = median(times);
-    lines.push(
-      '',
-      variant.label,
-      '  Полных дуэлей: ' + finished.length + '/' + comparisonPairs +
-        ' | Закончились первым обменом: ' + finished.filter(entry => entry.exchanges.length === 1).length,
-      '  Завершённых обменов по дуэлям: ' + (lengths.join(', ') || '—'),
-      '  Нелетальных попаданий игрока: ' + nonlethal.length +
-        ' (с уроном: ' + nonlethal.filter(record => record.damage.bot > 0).length + ')' +
-        ' | Промахов: ' + (zones.get('Промах') ?? 0) + ' | Пропусков: ' + (zones.get('Пропуск') ?? 0),
-      '  Зоны касаний до применения урона: ' + ([...zones]
-        .filter(([zone]) => zone !== 'Промах' && zone !== 'Пропуск')
-        .map(([zone, count]) => zone + ' — ' + count).join(', ') || '—'),
-      '  Мишень → касание, медиана: ' + (medianTime === null ? '—' : medianTime.toFixed(1) + ' мс') +
-        ' | Касаний в окне: ' + times.length
-    );
-  }
-  return lines;
-}
-
-function startDuelRun(limit, comparison, effect) {
-  duelRun = {
-    limit, duels: [], interrupted: false, effect,
-    pairPositions: comparison ? Array.from({ length: comparisonPairs }, () => []) : null
-  };
-  duelReportText.value = '';
-  duelReportSummary.textContent = '';
-  copyDuelStatus.textContent = '';
-  duelReportDetails.open = false;
-}
-
-function hasNextDuel() {
-  return duelRun && !duelRun.interrupted && duelRun.duels.length < duelRun.limit;
-}
-
-function startExchangeLog() {
-  exchangeLog = {
-    number: duel.round,
-    plannedBot: botPlan[(duel.round - 1) % botPlan.length],
-    before: duel.health
-  };
-  if (duel.log.variant) exchangeLog.position = pairPosition(duel.log.pair, duel.round);
-  if (duelRun.kind === lossMode) exchangeLog.plannedBot = { time: 650, zone: 'Голова' };
-  if (duelRun.kind === tieMode) exchangeLog.plannedBot = { time: 650, zone: 'Корпус' };
-  exchangeLog.scriptedWait = duelRun.kind === lossMode || (duel.round === 1 && Boolean(duelRun.kind));
-  if (duel.log.effectVariant) {
-    exchangeLog.effect = effectForExchange(duel.log.exchanges.at(-1));
-    exchangeLog.plannedBot = effectScenario[duel.round - 1] ?? exchangeLog.plannedBot;
-    const pair = duel.log.qaPair ?? 0;
-    exchangeLog.position = positions[(pair + duel.round - 1) % positions.length];
-    if (duelRun.effect && duel.round === 2) exchangeLog.intended = aimZones[pair];
-  }
-  duel.log.exchanges.push(exchangeLog);
-}
-
-function logDuelClick(now, point, input) {
-  const scale = target.getBoundingClientRect().width / target.viewBox.baseVal.width;
-  exchangeLog.input = input;
-  exchangeLog.clickFromSignal = now - signalAt;
-  exchangeLog.clickFromTarget = now - shownAt;
-  exchangeLog.x = point.x * scale;
-  exchangeLog.y = point.y * scale;
-}
-
-function logExchange(before, exchange) {
-  exchangeLog.after = exchange.health;
-  exchangeLog.damage = {
-    player: before.player - exchange.health.player,
-    bot: before.bot - exchange.health.bot
-  };
-  exchangeLog.applied = exchange.applied;
-  exchangeLog.tied = exchange.tied;
-  if (exchange.winner) {
-    duel.log.final = {
-      winner: exchange.winner,
-      reason: exchange.winner === 'player' ? 'Здоровье бота упало до 0' : 'Здоровье игрока упало до 0',
-      health: exchange.health
-    };
-  }
-}
-
-const duelOutcome = { player: 'Победа', bot: 'Поражение', tie: 'Ничья' };
-const sideNames = { player: 'Игрок', bot: 'Бот' };
-
-function writeDuelReport() {
-  const time = value => value === undefined ? '—' : value.toFixed(3) + ' мс';
-  const coordinate = value => value === undefined ? '—' : value.toFixed(2);
-  const health = value => value ? 'игрок ' + value.player + ', бот ' + value.bot : '—';
-  const count = label => duelRun.duels.filter(entry => entry.final?.winner === label).length;
-  const completed = duelRun.duels.filter(entry => entry.final).length;
-  const exchanges = duelRun.duels.reduce((sum, entry) =>
-    sum + entry.exchanges.filter(record => record.after).length, 0);
-  const unfinished = duelRun.duels.reduce((sum, entry) => sum + entry.exchanges.length, 0) - exchanges;
-  const series = duelRun.limit > 1;
-  const status = completed === duelRun.limit ? 'завершена' : duelRun.interrupted ? 'незавершённая, прервана' : 'незавершённая';
-  const summary = series ?
-    'Серия ' + status + '. Дуэлей завершено ' + completed + '/' + duelRun.limit +
-      '. Побед: ' + count('player') + ', поражений: ' + count('bot') + ', ничьих: ' + count('tie') + '. Обменов: ' + exchanges + '.' +
-      (unfinished ? ' Незавершённых обменов: ' + unfinished + '.' : '') :
-    duelOutcome[duelRun.duels[0].final.winner] + '. Обменов: ' + exchanges + '.';
-  const comparison = Boolean(duelRun.pairPositions);
-  const title = comparison ? 'GameDev · Сравнение размеров A и B' :
-    duelRun.effect ? 'GameDev · Сбитый прицел · A/B' :
-    series ? 'GameDev · Серия из 5 дуэлей против бота' : 'GameDev · Дуэль против бота';
-  duelReportSummary.textContent = summary;
-  const lines = [title, summary];
-  if (duelRun.effect) {
-    lines.push('A — без сдвига. B — гипотеза: ' + shiftDistance + ' CSS px за ' + shiftDuration + ' мс.',
-      'Метка «Сигнал → мишень» означает открытие окна касания. Время до первого появления записано отдельно.',
-      'Полное окно касания в обоих вариантах: ' + windowMs + ' мс.');
-  }
-  if (comparison) {
-    lines.push('Пять пар A → B. В пределах пары позиции и план бота совпадают по номеру обмена.',
-      'Сводка учитывает завершённые обмены, включая обмены прерванной дуэли. Нелетальное попадание засчитано, если у бота осталось здоровье.',
-      ...comparisonSummary(), '');
-  }
-  lines.push('Координаты от центра мишени в CSS-пикселях. Вправо и вниз — плюс. Знак «—» обозначает отсутствие записи.');
-  for (const entry of duelRun.duels) {
-    const label = entry.variant ? ' · Пара ' + entry.pair + ' · ' + entry.variant.label :
-      entry.effectVariant ? ' · Вариант ' + entry.effectVariant : '';
-    lines.push('', 'Дуэль ' + entry.number + label);
-    for (const record of entry.exchanges) {
-      const { number, plannedBot, botCallback, playerResolved, playerZone, playerSkip, applied, tied } = record;
-      const credited = (side, zone) => {
-        if (zone === 'Промах' || zone === 'Пропуск') return zone;
-        if (tied) return zone + ' (равное время, урон не применён)';
-        return applied.includes(side) ? zone + ' (засчитано)' : zone + ' (отменено после завершения дуэли)';
-      };
-      const playerActual = !playerResolved ? '—' : playerZone || ('Пропуск · ' + playerSkip);
-      const playerCredit = applied && playerZone ? credited('player', playerZone) : playerActual;
-      let botActual = '—';
-      if (botCallback !== undefined) {
-        botActual = applied ? credited('bot', plannedBot.zone) : plannedBot.zone + ' (обмен не разрешён)';
-      }
-      const order = !applied ? '—' : tied ? 'Одновременно · равное время' :
-        applied.length ? applied.map(side => sideNames[side]).join(' → ') : 'Попаданий для применения нет';
-      const actionTimes = [
-        [sideNames.player, playerZone ? record.clickFromSignal : undefined],
-        [sideNames.bot, botCallback !== undefined ? plannedBot.time : undefined]
-      ].filter(([, value]) => value !== undefined).sort((a, b) => a[1] - b[1]);
-      const separator = actionTimes.length === 2 && actionTimes[0][1] === actionTimes[1][1] ? ' = ' : ' → ';
-      const chronology = actionTimes.map(([side, value]) => side + ' ' + time(value)).join(separator) || '—';
-      lines.push(
-        '  Обмен ' + number + (!record.after ? ' · ' + (duelRun.interrupted ? 'прерван' : 'в процессе') : '') +
-          (record.position ? ' · Позиция по плану: ' + record.position.join('% / ') + '%' : ''),
-        '    Ввод: ' + (record.input ? inputNames[record.input] ?? 'Другой' : '—'),
-        '    Сигнал → жест: ' + time(record.draw) + ' | Сигнал → мишень: ' + time(record.target) +
-          ' | Сигнал → клик: ' + time(record.clickFromSignal) + ' | Мишень → клик: ' + time(record.clickFromTarget),
-        '    Клик: Δx ' + coordinate(record.x) + ', Δy ' + coordinate(record.y),
-        '    Игрок: ' + playerCredit,
-        '    Бот: план ' + time(plannedBot.time) + ' · ' + plannedBot.zone +
-          ' | Действие таймера: ' + time(botCallback) + ' | Засчитано: ' + botActual,
-        '    Действия по времени от сигнала: ' + chronology + ' | Порядок применения попаданий: ' + order,
-        '    Урон получен: ' + health(record.damage) + ' | Здоровье до: ' + health(record.before) +
-          ' | Здоровье после: ' + health(record.after)
-      );
-      if (record.effect) lines.push(effectReportLine(record.effect) +
-        ' | Пропуск: ' + (!playerResolved ? '—' : playerZone ? 'нет' : 'да'));
-    }
-    if (entry.final) {
-      lines.push('  Итог дуэли ' + entry.number + ': ' + duelOutcome[entry.final.winner] +
-        ' | Причина: ' + entry.final.reason + ' | Обменов: ' + entry.exchanges.length +
-        ' | Остаток здоровья: ' + health(entry.final.health));
-    } else {
-      lines.push('  Дуэль ' + (duelRun.interrupted ? 'прервана' : 'ещё идёт') + '.');
-    }
-  }
-  if (duelRun.effect) lines.push('', effectQuestion);
-  if (comparison) lines.push('', preferencePrompt);
-  duelReportText.value = lines.join('\n');
-}
-
-function showDuelReport() {
-  updateEffectOptions();
-  stopQa.hidden = !duelRun?.kind || duelRun.interrupted || (duel?.log.qaDone && !hasNextDuel());
-  if (duelRun?.kind) {
-    duelReport.hidden = true;
-    return;
-  }
-  duelReport.hidden = !duelRun || (duelRun.limit === 1 && !duel.log.final);
-  interruptSeries.hidden = !duelRun || duelRun.limit === 1 || duelRun.interrupted ||
-    (duel.winner && !hasNextDuel());
-  comparisonPrompt.hidden = !(duelRun?.pairPositions || duelRun?.effect) ||
-    !(duelRun.interrupted || (duel.winner && !hasNextDuel()));
-  if (!comparisonPrompt.hidden) comparisonPrompt.textContent = duelRun.effect ? effectQuestion : preferencePrompt;
-  updateEffectOptions();
-  if (!duelReport.hidden) writeDuelReport();
-}
-
-copyDuel.addEventListener('click', async () => {
-  const run = duelRun;
-  writeDuelReport();
-  try {
-    await navigator.clipboard.writeText(duelReportText.value);
-    if (duelRun === run) copyDuelStatus.textContent = 'Отчёт дуэли скопирован.';
-  } catch {
-    if (duelRun !== run) return;
-    duelReportDetails.open = true;
-    duelReportText.focus();
-    duelReportText.select();
-    copyDuelStatus.textContent = 'Текст выделен. Скопируй его вручную.';
-  }
-});
-
-interruptSeries.addEventListener('click', () => {
-  if (!duelRun?.kind && interruptSeries.hidden) return;
-  duelRun.interrupted = true;
-  if (duelRun.effect) resetTargetMotion();
-  clearTimeout(timer);
-  clearTimeout(botTimer);
-  press = null;
-  state = 'done';
-  arena.dataset.state = state;
-  target.setAttribute('hidden', '');
-  phase.textContent = 'Серия прервана';
-  result.textContent = '';
-  detail.textContent = '';
-  modeOption.hidden = false;
-  action.textContent = 'Новая серия';
-  action.hidden = false;
-  showDuelReport();
-});
 
 function resolveExchange(health, player, bot) {
   const next = { ...health };
@@ -673,87 +63,12 @@ function resolveExchange(health, player, bot) {
   };
 }
 
-function showHealth() {
-  duelHealth.hidden = !duel;
-  if (!duel) return;
-  duelHealth.textContent = 'Здоровье · Игрок ' + duel.health.player + ' / 100 · Бот ' + duel.health.bot + ' / 100';
-}
-
-function expireDraw() {
-  if (state !== 'draw') return;
-  const remaining = drawWindowMs - (performance.now() - signalAt);
-  if (remaining >= 0) {
-    timer = setTimeout(expireDraw, remaining + 1);
-    return;
-  }
-  completePlayerAttempt(null, signalAt + drawWindowMs);
-}
-
-function completePlayerAttempt(zone, endAt) {
-  clearTimeout(timer);
-  press = null;
-  const scriptedTie = duelRun.kind === tieMode && duel.round === 2 && zone && zone !== 'Промах';
-  playerAttempt = zone === null ? null : { zone, time: scriptedTie ? exchangeLog.plannedBot.time : endAt - signalAt };
-  if (scriptedTie) exchangeLog.scriptedTime = playerAttempt.time;
-  exchangeLog.playerResolved = true;
-  exchangeLog.playerZone = zone;
-  if (!playerAttempt) exchangeLog.playerSkip = state === 'draw' ? 'свайп не завершён в отведённое время' : 'окно касания истекло';
-  state = 'awaiting-bot';
-  arena.dataset.state = state;
-  target.setAttribute('hidden', '');
-  phase.textContent = 'Подводим итог обмена';
-  detail.textContent = '';
-  finishExchange();
-}
-
-function finishExchange() {
-  if (state !== 'awaiting-bot' || !botAttempt) return;
-  const exchange = resolveExchange(duel.health, playerAttempt, botAttempt);
-  logExchange(duel.health, exchange);
-  duel.health = exchange.health;
-  duel.winner = exchange.winner;
-  showHealth();
-  const describe = attempt => attempt ? attempt.zone + ' (' + attempt.time.toFixed(1) + ' мс)' : 'пропуск';
-  phase.textContent = duel.winner === 'player' ? 'Ты выиграл дуэль' : duel.winner === 'bot' ? 'Поражение · бот выиграл дуэль' : 'Обмен завершён';
-  result.textContent = 'Игрок · ' + describe(playerAttempt) + ' | Бот · ' + describe(botAttempt);
-  detail.textContent = exchange.tied ? 'Одинаковое время попаданий. Здоровье сохранено.' :
-    duel.winner ? 'Дуэль закончилась.' : 'Здоровье перенесено в следующий обмен.';
-  state = 'done';
-  arena.dataset.state = state;
-  if (duelRun.kind) {
-    finishQaExchange(exchange);
-    return;
-  }
-  const moreDuels = duel.winner && hasNextDuel();
-  modeOption.hidden = !duel.winner || Boolean(moreDuels);
-  action.textContent = !duel.winner ? 'Следующий обмен' :
-    moreDuels ? 'Следующая дуэль' : duelRun.limit > 1 ? 'Новая серия' : 'Повторить';
-  action.hidden = false;
-  showDuelReport();
-}
-
-function resetJournal() {
-  journal = [];
-  rows.replaceChildren();
-  report.hidden = true;
-  fallback.hidden = true;
-  fallback.value = '';
-  copyStatus.textContent = '';
-}
-
-function recordAttempt(zone, endAt, click) {
-  const scale = target.getBoundingClientRect().width / target.viewBox.baseVal.width;
-  const input = click?.input ?? gestureInput;
-  journal.push({
-    round: journal.length + 1,
-    input: inputNames[input] ?? 'Другой',
-    zone: zone === 'Сердце' ? 'Точка (сердце)' : zone ?? 'Пропуск',
-    x: click ? click.point.x * scale : null,
-    y: click ? click.point.y * scale : null,
-    draw: gestureAt - signalAt,
-    aim: click ? endAt - shownAt : null,
-    total: click ? endAt - signalAt : null
-  });
+function classify(x, y) {
+  const dx = x - heart.cx.baseVal.value;
+  const dy = y - heart.cy.baseVal.value;
+  if (dx * dx + dy * dy <= heart.r.baseVal.value ** 2 + 1e-8) return 'Сердце';
+  const point = new DOMPoint(x, y);
+  return zones.find(zone => zone.isPointInFill(point))?.dataset.zone ?? 'Промах';
 }
 
 function median(values) {
@@ -763,259 +78,289 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle-1] + sorted[middle]) / 2;
 }
 
-function showReport() {
-  const counts = new Map();
-  const reportRows = journal.map(record => {
-    counts.set(record.zone, (counts.get(record.zone) ?? 0) + 1);
-    return [record.round, record.input, record.zone, ...[record.x,record.y,record.draw,record.aim,record.total].map(value => value === null ? '' : value.toFixed(1))];
-  });
-  rows.replaceChildren();
-  for (const values of reportRows) {
-    const row = rows.insertRow();
-    for (const value of values) row.insertCell().textContent = value;
-  }
-  const clicked = journal.filter(record => record.total !== null);
-  const fromSignal = median(clicked.map(record => record.total));
-  const fromTarget = median(clicked.map(record => record.aim));
-  const countsText = [...counts].map(([zone,count]) => zone + ' — ' + count).join(', ');
-  const timing = fromSignal === null ? 'Кликов нет.' :
-    'Медиана от сигнала — ' + fromSignal.toFixed(1) + ' мс. От появления мишени — ' + fromTarget.toFixed(1) + ' мс. Кликов: ' + clicked.length + '.';
-  summary.textContent = countsText + '. ' + timing;
-  fallback.value = ['GameDev · тестовая серия · 10 раундов', countsText, timing,
-    'Координаты в CSS-пикселях от центра мишени. Вправо и вниз — плюс. При пропуске указан ввод жеста.',
-    columns.join('\t'), ...reportRows.map(values => values.join('\t'))].join('\n');
-  report.hidden = false;
+const version = 'GD-01-PLAY-15-01';
+const duelLimit = 15;
+const windowMs = 1000;
+const drawWindowMs = 2000;
+const shiftDistance = 14;
+const shiftDuration = 180;
+const positions = [[30,30], [70,30], [30,70], [70,70]];
+const handZone = 'Рука с пистолетом';
+const botPlan = [
+  { time: 650, zone: handZone },
+  { time: 1450, zone: 'Корпус' },
+  { time: 1500, zone: 'Шляпа' },
+  { time: 1100, zone: 'Нога' },
+  { time: 1750, zone: 'Корпус' }
+];
+const get = id => document.getElementById(id);
+const arena = get('arena');
+const target = get('target');
+const heart = get('heart');
+const zones = [...target.querySelectorAll('[data-zone]')].reverse();
+const action = get('action');
+const phase = get('phase');
+const detail = get('detail');
+const result = get('result');
+const healthText = get('duel-health');
+const progress = get('series-progress');
+const report = get('report');
+const reportText = get('report-text');
+const reportStatus = get('report-status');
+const duels = [];
+const centeredTarget = 'translate(-50%, -50%)';
+
+let state = 'idle';
+let duel;
+let exchange;
+let signalAt;
+let shownAt;
+let previousPosition;
+let press;
+let timer;
+let botTimer;
+let playerAttempt;
+let botAttempt;
+let targetMotion;
+
+function setState(value, title, help = '') {
+  state = value;
+  arena.dataset.state = value;
+  phase.textContent = title;
+  detail.textContent = help;
 }
 
-copy.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(fallback.value);
-    copyStatus.textContent = 'Отчёт скопирован.';
-  } catch {
-    fallback.hidden = false;
-    fallback.focus();
-    fallback.select();
-    copyStatus.textContent = 'Текст выделен. Нажми Ctrl+C, чтобы скопировать.';
-  }
-});
-
-function classify(x, y) {
-  const dx = x - heart.cx.baseVal.value;
-  const dy = y - heart.cy.baseVal.value;
-  if (dx * dx + dy * dy <= heart.r.baseVal.value ** 2 + 1e-8) return 'Сердце';
-  const point = new DOMPoint(x, y);
-  return zones.find(zone => zone.isPointInFill(point))?.dataset.zone ?? 'Промах';
+function showHealth() {
+  healthText.hidden = false;
+  healthText.textContent = 'Здоровье · Игрок ' + duel.health.player + ' / 100 · Бот ' + duel.health.bot + ' / 100';
 }
 
 function start() {
   if (state !== 'idle' && state !== 'done') return;
-  const continuingDuel = duel && !duel.winner && !duel.log.qaDone && !duelRun.interrupted;
-  const continuingBotSeries = (duel?.winner || duel?.log.qaDone) && hasNextDuel();
-  const continuingSeries = seriesActive && journal.length < seriesLength;
-  if (!continuingDuel && !continuingSeries) {
-    if (!continuingBotSeries) {
-      resetJournal();
-      seriesActive = mode.value === 'series';
-      const comparison = mode.value === 'size-comparison';
-      const effect = mode.value === effectMode;
-      const kind = qaModes.includes(mode.value) ? mode.value : null;
-      const limit = effect ? aimZones.length * 2 : kind ? 1 : comparison ? comparisonPairs * sizeVariants.length :
-        mode.value === 'bot-series' ? 5 : mode.value === 'bot' ? 1 : 0;
-      if (limit) startDuelRun(limit, comparison, effect);
-      else duelRun = null;
-      if (duelRun) {
-        duelRun.kind = kind;
-        if (effect) duelRun.order = effectVariant.value === 'A' ? ['A', 'B'] : ['B', 'A'];
-      }
-      startSession();
-    }
-    duel = null;
-    if (duelRun) {
-      const index = duelRun.duels.length;
-      const log = { number: index + 1, exchanges: [] };
-      if (duelRun.pairPositions) {
-        log.variant = sizeVariants[index % sizeVariants.length];
-        log.pair = Math.floor(index / sizeVariants.length) + 1;
-      }
-      if (duelRun.effect) {
-        log.effectVariant = duelRun.order[index % 2];
-        log.qaPair = Math.floor(index / 2);
-      }
-      if (duelRun.kind === firstMode) log.effectVariant = 'B';
-      duelRun.duels.push(log);
-      duel = { health: { player: 100, bot: 100 }, round: 0, winner: null, log };
-      previousPosition = -1;
-    }
+  if (!duel || duel.winner) {
+    if (duels.length === duelLimit) return;
+    duel = { health: { player: 100, bot: 100 }, exchanges: [], winner: null };
+    duels.push(duel);
+    previousPosition = null;
   }
-  if (duel) {
-    duel.round++;
-    startExchangeLog();
-  } else {
-    exchangeLog = null;
-  }
-  showHealth();
-  botRules.hidden = !duel || Boolean(duelRun.kind);
-  modeOption.hidden = true;
-  const duelPrefix = duelRun?.limit > 1 ? 'Дуэль ' + duel.log.number + ' из ' + duelRun.limit + ' · ' : '';
-  const variant = duel?.log.variant;
-  const pairPrefix = variant ? 'Пара ' + duel.log.pair + ' из ' + comparisonPairs + ' · ' + variant.label + ' · ' : '';
-  const effectPrefix = duelRun?.effect ?
-    'Пара ' + (duel.log.qaPair + 1) + ' из ' + aimZones.length + ' · Вариант ' + duel.log.effectVariant +
-    ' · Цель: ' + aimZones[duel.log.qaPair] + ' · ' :
-    duelRun?.kind === tieMode ? 'QA · Заданное равенство · ' : '';
-  progress.textContent = duel ? duelPrefix + pairPrefix + effectPrefix + 'Обмен ' + duel.round :
-    seriesActive ? 'Раунд ' + (journal.length + 1) + ' из ' + seriesLength : '';
-  clearTimeout(timer);
-  clearTimeout(botTimer);
-  botAttempt = null;
-  playerAttempt = null;
-  signalAt = shownAt = 0;
-  gestureAt = gestureInput = undefined;
-  press = null;
-  state = 'waiting';
+  const previous = duel.exchanges.at(-1);
+  const number = duel.exchanges.length + 1;
+  exchange = {
+    number,
+    plannedBot: botPlan[(number - 1) % botPlan.length],
+    before: duel.health,
+    shiftPending: previous?.plannedBot.zone === handZone && previous.applied.includes('bot')
+  };
+  duel.exchanges.push(exchange);
+  press = playerAttempt = botAttempt = null;
+  target.style.transform = '';
   target.setAttribute('hidden', '');
-  target.dataset.size = variant?.name ?? '';
-  resetTargetMotion();
-  arena.dataset.state = state;
-  phase.textContent = 'Жди сигнала';
-  detail.textContent = exchangeLog?.scriptedWait ?
-    'Этот обмен идёт сам. Дождись итога.' : 'Начни движение после появления сигнала.';
+  progress.textContent = 'Дуэль ' + duels.length + ' из ' + duelLimit + ' · Обмен ' + number;
+  showHealth();
   result.textContent = '';
   action.hidden = true;
+  setState('waiting', 'Жди сигнала');
+
   timer = setTimeout(() => {
-    state = 'draw';
-    arena.dataset.state = state;
-    phase.textContent = exchangeLog?.scriptedWait ? 'Автоматический обмен' : 'Сигнал · проведи вверх';
-    detail.textContent = exchangeLog?.scriptedWait ? 'Этот обмен идёт сам. Дождись итога.' :
-      'Внутри поля зажми левую кнопку мыши, потяни вверх и отпусти. На телефоне свайпни вверх.';
     signalAt = performance.now();
-    if (duel) {
-      const scheduled = exchangeLog.plannedBot;
-      botTimer = setTimeout(() => {
-        botAttempt = scheduled;
-        exchangeLog.botCallback = performance.now() - signalAt;
-        finishExchange();
-      }, scheduled.time);
-      timer = setTimeout(expireDraw, drawWindowMs + 1);
-    }
+    setState('draw', 'Сигнал · проведи вверх', 'На ПК зажми левую кнопку внутри поля, потяни вверх и отпусти.');
+    botTimer = setTimeout(() => {
+      botAttempt = exchange.plannedBot;
+      finishExchange();
+    }, exchange.plannedBot.time);
+    timer = setTimeout(expireDraw, drawWindowMs + 1);
   }, 650 + Math.random() * 450);
-  showDuelReport();
+}
+
+function expireDraw() {
+  if (state !== 'draw') return;
+  const remaining = signalAt + drawWindowMs - performance.now();
+  if (remaining >= 0) timer = setTimeout(expireDraw, remaining + 1);
+  else completePlayerAttempt(null, 'не было свайпа');
 }
 
 function showTarget(input) {
-  gestureAt = performance.now();
-  gestureInput = input;
-  const available = positions.filter((_, index) => index !== previousPosition);
-  const position = exchangeLog?.position ?? available[Math.floor(Math.random() * available.length)];
-  previousPosition = positions.indexOf(position);
+  clearTimeout(timer);
+  exchange.gestureInput = input;
+  exchange.drawMs = performance.now() - signalAt;
+  const available = positions.filter(position => position !== previousPosition);
+  const position = available[Math.floor(Math.random() * available.length)];
+  previousPosition = exchange.position = position;
   target.style.left = position[0] + '%';
   target.style.top = position[1] + '%';
   target.removeAttribute('hidden');
-  if (!prepareShift(position)) openAim();
+
+  if (!exchange.shiftPending) {
+    exchange.shiftPx = 0;
+    openAim();
+    return;
+  }
+  if (typeof target.animate !== 'function') {
+    exchange.shiftUnavailable = true;
+    openAim();
+    return;
+  }
+  const offset = position[0] < 50 ? shiftDistance : -shiftDistance;
+  const shiftedTarget = centeredTarget + ' translateX(' + offset + 'px)';
+  setState('settling', 'Жди приглашения к касанию');
+  const animation = target.animate(
+    [{ transform: centeredTarget }, { transform: shiftedTarget }],
+    { duration: shiftDuration, easing: 'ease-out', fill: 'forwards' }
+  );
+  targetMotion = animation;
+  animation.finished.then(() => {
+    if (targetMotion !== animation) return;
+    targetMotion = null;
+    target.style.transform = shiftedTarget;
+    animation.cancel();
+    exchange.shiftPx = offset;
+    openAim();
+  }, () => {
+    if (targetMotion !== animation) return;
+    targetMotion = null;
+    exchange.shiftUnavailable = true;
+    openAim();
+  });
 }
 
 function openAim() {
-  recordEffectWindow(exchangeLog?.effect);
-  state = 'aim';
-  arena.dataset.state = state;
-  phase.textContent = 'Кликни или коснись мишени';
-  detail.textContent = duelRun?.kind === tieMode && duel.round === 2 ?
-    'Для расчёта обоим попаданиям будет задано одно время.' : '';
   shownAt = performance.now();
-  if (duel) {
-    exchangeLog.draw = gestureAt - signalAt;
-    exchangeLog.target = shownAt - signalAt;
-  }
-  clearTimeout(timer);
-  timer = setTimeout(expire, windowMs + 1);
+  exchange.openMs = shownAt - signalAt;
+  setState('aim', 'Коснись мишени');
+  timer = setTimeout(expireAim, windowMs + 1);
 }
 
-function expire() {
+function expireAim() {
   if (state !== 'aim') return;
-  const remaining = windowMs - (performance.now() - shownAt);
-  if (remaining >= 0) {
-    timer = setTimeout(expire, remaining + 1);
-    return;
-  }
-  finish(null, shownAt + windowMs);
+  const remaining = shownAt + windowMs - performance.now();
+  if (remaining >= 0) timer = setTimeout(expireAim, remaining + 1);
+  else completePlayerAttempt(null, 'окно касания истекло');
 }
 
-function finish(zone, endAt, click = null) {
-  if (state !== 'aim') return;
-  if (duel) {
-    if (click) logDuelClick(endAt, click.point, click.input);
-    completePlayerAttempt(zone, endAt);
-    return;
-  }
-  recordAttempt(zone, endAt, click);
+function completePlayerAttempt(attempt, skip) {
   clearTimeout(timer);
   press = null;
-  state = 'done';
-  arena.dataset.state = state;
+  playerAttempt = attempt;
+  exchange.attempt = attempt;
+  exchange.skip = skip;
   target.setAttribute('hidden', '');
-  const elapsed = Math.round(endAt - signalAt);
-  if (zone === null) {
-    phase.textContent = 'Окно истекло';
-    result.textContent = elapsed + ' мс от сигнала до конца окна';
-    detail.textContent = 'Мишень была доступна ' + windowMs + ' мс.';
-  } else {
-    const [damage, note] = outcomes[zone];
-    phase.textContent = zone;
-    result.textContent = elapsed + ' мс от сигнала до касания';
-    detail.textContent = (damage === null ? '' : damage + ' урона. ') + note;
+  setState('awaiting-bot', 'Подводим итог обмена');
+  finishExchange();
+}
+
+function finishExchange() {
+  if (state !== 'awaiting-bot' || !botAttempt) return;
+  clearTimeout(botTimer);
+  const outcome = resolveExchange(duel.health, playerAttempt, botAttempt);
+  exchange.after = duel.health = outcome.health;
+  exchange.applied = outcome.applied;
+  exchange.tied = outcome.tied;
+  duel.winner = outcome.winner;
+  showHealth();
+
+  const title = duel.winner === 'player' ? 'Победа' :
+    duel.winner === 'bot' ? 'Поражение' : outcome.tied ? 'Равное время' : 'Обмен завершён';
+  const credited = (side, attempt) => {
+    if (!attempt) return 'пропуск';
+    if (attempt.zone === 'Промах' || outcome.applied.includes(side)) return attempt.zone;
+    return attempt.zone + (outcome.tied ? ' · равное время' : ' · без зачёта');
+  };
+  result.textContent = 'Игрок · ' + credited('player', playerAttempt) + ' | Бот · ' + credited('bot', botAttempt);
+  if (duel.winner && duels.length === duelLimit) {
+    setState('complete', title, 'Все 15 дуэлей завершены. Отчёт готов.');
+    report.hidden = false;
+    prepareReport();
+    return;
   }
-  const seriesFinished = seriesActive && journal.length === seriesLength;
-  if (seriesFinished) showReport();
-  modeOption.hidden = seriesActive && !seriesFinished;
-  action.textContent = seriesFinished ? 'Новая серия' : seriesActive ? 'Следующий раунд' : 'Повторить';
+  setState('done', title);
+  action.textContent = duel.winner ? 'Следующая дуэль' : 'Следующий обмен';
   action.hidden = false;
 }
 
 arena.addEventListener('pointerdown', event => {
-  if (exchangeLog?.scriptedWait || !event.isPrimary || event.button !== 0 || (state !== 'draw' && state !== 'aim')) return;
-  press = {id: event.pointerId, x: event.clientX, y: event.clientY};
+  if (!event.isPrimary || event.button !== 0 || (state !== 'draw' && state !== 'aim')) return;
+  press = { id: event.pointerId, x: event.clientX, y: event.clientY };
   arena.setPointerCapture(event.pointerId);
-  if (duel) exchangeLog.input = event.pointerType;
 });
+
 arena.addEventListener('pointerup', event => {
   if (press?.id !== event.pointerId) return;
-  const {x,y} = press;
+  const dx = event.clientX - press.x;
+  const dy = event.clientY - press.y;
+  const now = performance.now();
   press = null;
-  const dx = event.clientX - x, dy = event.clientY - y;
-  if (state === 'draw' && duel && performance.now() - signalAt > drawWindowMs) expireDraw();
-  else if (state === 'draw') {
-    if (dy <= -36 && -dy > Math.abs(dx)) showTarget(event.pointerType);
-    else if (event.pointerType === 'mouse') {
-      detail.textContent = 'Чтобы открыть мишень, зажми левую кнопку внутри поля и протяни мышь вверх, затем отпусти.';
-    }
-  }
-  else if (state === 'aim' && Math.hypot(dx,dy) <= 12) {
-    const now = performance.now();
+  if (state === 'draw') {
+    if (now - signalAt > drawWindowMs) expireDraw();
+    else if (dy <= -36 && -dy > Math.abs(dx)) showTarget(event.pointerType);
+    else if (event.pointerType === 'mouse') detail.textContent = 'Зажми левую кнопку внутри поля и протяни мышь вверх.';
+  } else if (state === 'aim' && Math.hypot(dx, dy) <= 12) {
     if (now - shownAt > windowMs) {
-      if (duel) {
-        const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(target.getScreenCTM().inverse());
-        logDuelClick(now, point, event.pointerType);
-      }
-      finish(null, shownAt + windowMs);
+      expireAim();
       return;
     }
-    const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(target.getScreenCTM().inverse());
-    finish(classify(point.x,point.y), now, {point,input:event.pointerType});
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(target.getScreenCTM().inverse());
+    completePlayerAttempt({ zone: classify(point.x, point.y), time: now - signalAt,
+      fromWindow: now - shownAt, input: event.pointerType });
   }
 });
 arena.addEventListener('pointercancel', () => { press = null; });
-action.addEventListener('pointerup', event => {
-  if (event.pointerType === 'touch' && event.isPrimary) start();
-});
 action.addEventListener('click', start);
-mode.addEventListener('change', () => {
-  answerBox.hidden = true;
-  detail.textContent = mode.value === firstMode || mode.value === effectMode || mode.value === tieMode ?
-    'В первом обмене дождись итога. Во втором действуй по сигналу.' :
-    mode.value === lossMode ? 'Нажми «Начать» или «Повторить» и дождись итога.' :
-    'По сигналу проведи вверх внутри поля. На ПК удерживай левую кнопку мыши.';
-  botRules.hidden = !['bot', 'bot-series', 'size-comparison'].includes(mode.value);
-  updateEffectOptions();
+
+const labelInput = input => ({ mouse: 'мышь', touch: 'касание', pen: 'перо' })[input] ?? input;
+const numberText = value => Number.isFinite(value) ? value.toFixed(1) : '—';
+const hp = health => health.player + '/' + health.bot;
+const duelResult = item => item.winner === 'player' ? 'победа' : 'поражение';
+
+function prepareReport() {
+  const exchanges = duels.flatMap(item => item.exchanges);
+  const input = [...new Set(exchanges.flatMap(e => [e.gestureInput, e.attempt?.input].filter(Boolean)))];
+  const taps = exchanges.filter(e => e.attempt);
+  const hits = taps.filter(e => e.attempt.zone !== 'Промах');
+  const credited = hits.filter(e => e.applied.includes('player'));
+  const shifted = exchanges.filter(e => Math.abs(e.shiftPx) === shiftDistance);
+  const wins = duels.filter(item => item.winner === 'player').length;
+  const device = get('device').value.trim();
+  const lines = [
+    'GameDev · ' + version + ' · Свободная игра',
+    'Устройство, ориентация и палец: ' + (device || '—') + ' | Ввод: ' + (input.map(labelInput).join(', ') || '—'),
+    'Дуэлей: ' + duels.length + '/' + duelLimit + ' | Побед: ' + wins + ' | Поражений: ' + (duels.length - wins),
+    'Обменов: ' + exchanges.length + ' | Касаний: ' + taps.length + ' | Касаний по зоне: ' + hits.length +
+      ' | Засчитанных попаданий: ' + credited.length + ' | Промахов: ' + (taps.length - hits.length) +
+      ' | Пропусков: ' + (exchanges.length - taps.length),
+    'Медианы по ' + taps.length + ' касаниям: от сигнала ' + numberText(median(taps.map(e => e.attempt.time))) +
+      ' мс, от окна ' + numberText(median(taps.map(e => e.attempt.fromWindow))) + ' мс.',
+    'Бот попал в руку: ' + exchanges.filter(e => e.plannedBot.zone === handZone && e.applied.includes('bot')).length +
+      ' | Сдвиг при появлении цели: ' + shifted.length + ' | Окно: ' + windowMs + ' мс',
+    'Дуэль | Итог | Обмен | Ввод | Цель x/y % | Зона или пропуск | Зачёт игрока | Бот (зона и мс) | Зачёт бота | ' +
+      'Сигнал→свайп мс | Сигнал→окно мс | Сигнал→касание мс | Окно→касание мс | Сдвиг CSS px | Здоровье до→после'
+  ];
+  for (const [index, item] of duels.entries()) {
+    for (const e of item.exchanges) {
+      lines.push([index + 1, duelResult(item), e.number, labelInput(e.attempt?.input ?? e.gestureInput) ?? '—',
+        e.position?.join('/') ?? '—', e.attempt?.zone ?? e.skip,
+        e.tied ? 'равное время' : e.applied.includes('player') ? 'да' : 'нет',
+        e.plannedBot.zone + ' ' + e.plannedBot.time, e.applied.includes('bot') ? 'да' : 'нет',
+        numberText(e.drawMs), numberText(e.openMs), numberText(e.attempt?.time), numberText(e.attempt?.fromWindow),
+        e.shiftUnavailable ? 'недоступен' : (e.shiftPx ?? '—'), hp(e.before) + '→' + hp(e.after)
+      ].join(' | '));
+    }
+  }
+  get('report-summary').textContent = '15 из 15 · Побед ' + wins + ' · Поражений ' + (duels.length - wins);
+  reportText.value = lines.join('\n');
+}
+
+get('device').addEventListener('input', prepareReport);
+get('copy-report').addEventListener('click', async () => {
+  prepareReport();
+  try {
+    await navigator.clipboard.writeText(reportText.value);
+    reportStatus.textContent = 'Отчёт скопирован.';
+  } catch {
+    reportText.focus();
+    reportText.select();
+    reportText.setSelectionRange(0, reportText.value.length);
+    reportStatus.textContent = 'Текст выделен. Скопируй его вручную.';
+  }
 });
-updateEffectOptions();
+
 </script></body></html>
