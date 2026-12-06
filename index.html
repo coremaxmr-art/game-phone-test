@@ -1,23 +1,37 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameDev · 15 дуэлей</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameDev · 24 дуэли</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-width:540px;margin:auto;padding:14px 12px}h1{font:bold 28px Georgia;margin:0 0 12px}h2{margin:0 0 8px;font-size:22px}p{margin:6px 0}.card{background:#fffcf5;padding:12px;border-radius:10px;border:1px solid #c5bcaa}.arena{height:clamp(224px,50dvh,380px);position:relative;overflow:hidden;background:#e8eee5;border:1px solid #a2afa2;border-radius:8px;margin:10px 0;touch-action:none;user-select:none;-webkit-user-select:none}.arena[data-state="draw"]{background:#dce9cf;border:2px solid #426c45}svg{position:absolute;width:128px;height:128px;transform:translate(-50%,-50%)}button{touch-action:manipulation;background:#244737;color:white;border:0;border-radius:6px;padding:10px 14px;font:inherit;min-height:44px;width:100%;margin-top:8px}small{display:block;margin-top:9px;color:#4c584f}#result{font-weight:700}
 textarea{box-sizing:border-box;width:100%;min-height:12em;font:13px monospace}#report{margin-top:12px}#report label{display:block;margin-top:8px}#device{width:100%;font:inherit}
 body{background:#252029;color:#ffdfac}main{max-width:540px;padding:12px}h1{letter-spacing:.02em;font-size:26px}.card{position:relative;background:#382b31;border:1px solid #695148;color:#ffedcc}.arena,.arena[data-state="draw"]{border:0;border-radius:5px;height:clamp(240px,48dvh,390px);background:#ddae84}#street{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#target{z-index:2;filter:drop-shadow(0 2px 4px #45353588)}#target[hidden]{display:none}#series-progress{font-size:14px;color:#ffdda1}button{background:#efbb76;color:#32242a;font-weight:700}#phase{font-size:21px}#result,#duel-health,#detail{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#meters{display:flex;gap:24px;font-size:13px}#meters label{flex:1}meter{display:block;width:100%;height:18px;accent-color:#91d69c}#cue{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);border-radius:50%;background:#272631e6;color:#ffe09d;width:48px;height:48px;text-align:center;font:bold 36px/48px system-ui;pointer-events:none}#cue:empty{display:none}.arena[data-state=draw] #cue{background:#29593c;animation:lift .7s ease-out infinite}.arena[data-state=aim]{box-shadow:inset 0 0 0 3px #fff}#phase[data-win=player]{color:#a4e1a5}#phase[data-win=bot]{color:#ffaf96}@keyframes lift{to{translate:0 -9px}}@media(prefers-reduced-motion:reduce){#cue{animation:none!important}}#report-text{background:#fff7df}
-</style></head><body><main><h1>15 дуэлей</h1>
-<section class="card"><h2 id="phase" aria-live="polite">Готов к дуэли?</h2><p id="series-progress">Свайп ↑ · затем коснись цели</p>
-<div id="meters"><label>Ты <meter id="hp-player" max="100" value="100"></meter></label><label>Соперник <meter id="hp-bot" max="100" value="100"></meter></label></div><p id="duel-health" hidden></p><div id="arena" class="arena" data-state="idle"><canvas id="street" aria-hidden="true"></canvas><span id="cue" aria-hidden="true">↑</span><svg id="target" hidden xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Тестовая мишень с зонами">
-<circle r="79" fill="#faf6e8" stroke="#706956"/>
-<g fill="#b0bfba" stroke="#43564d" stroke-width="0.8" stroke-linejoin="round">
+#target{left:50%;top:52%;overflow:visible}#muzzle{opacity:0}#target.firing #muzzle{animation:flash .18s both}
+#figure{transform-origin:0px 64px}#target.hit #figure{animation:recoil .3s}#target.fallen #figure{transform:rotate(72deg);transition:transform .35s}
+.arena[data-state=draw] [data-zone="Пистолет"]{animation:ready var(--draw-time,.65s) ease-out both;transform-origin:-26px 10px}
+.arena[data-state=aim]{cursor:crosshair}#target #heart{opacity:.5}.arena[data-state=aim] #heart{opacity:1}
+@keyframes ready{from{transform:rotate(-62deg)}to{transform:rotate(0)}}
+@keyframes recoil{40%{transform:rotate(10deg)}}@keyframes flash{from{opacity:1}to{opacity:0}}
+.scope{display:none}[data-mode=sight] .scope{display:block}
+[data-zone="Пистолет"]{fill:#425666;stroke:#fff0ad;stroke-width:1.3}
+#target.disarmed [data-zone="Пистолет"]{animation:dropGun .5s ease-in forwards}
+@keyframes dropGun{to{transform:translate(-10px,45px) rotate(-12deg);opacity:.25}}
+</style></head><body><main><h1>24 дуэли</h1>
+<section class="card"><h2 id="phase" aria-live="polite">Готов к дуэли?</h2><p id="series-progress">Свайп ↑ · коснись соперника или появившегося прицела</p>
+<div id="meters"><label>Ты <meter id="hp-player" max="100" value="100"></meter></label><label>Соперник <meter id="hp-bot" max="100" value="100"></meter></label></div><p id="duel-health" hidden></p><div id="arena" class="arena" data-state="idle"><canvas id="street" aria-hidden="true"></canvas><span id="cue" aria-hidden="true">↑</span><svg id="target" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Соперник">
+<circle class="scope" r="78" fill="#fff0cb" stroke="#704e36" stroke-width="2"/><ellipse cx="0" cy="66" rx="29" ry="4" fill="#39252d" opacity=".32"/>
+<g id="figure">
+<g fill="#715348" stroke="#35272d" stroke-width="0.8" stroke-linejoin="round">
 <path data-zone="Нога" d="M-16 18 L0 18 -3 65 -16 66 -21 63 Z M0 18 L16 18 22 62 17 66 5 65 Z"/>
 <path data-zone="Рука с пистолетом" d="M-18 -30 Q-24 -30 -26 -19 L-32 4 Q-33 12 -26 13 Q-21 13 -20 6 L-14 -18 Z"/>
 <path data-zone="Свободная рука" d="M18 -30 Q24 -30 26 -19 L32 4 Q33 12 26 13 Q21 13 20 6 L14 -18 Z"/>
-<path data-zone="Корпус" fill="#cba880" d="M-11 -35 Q0 -40 11 -35 L18 -30 15 -11 18 18 Q0 24 -18 18 L-15 -11 -18 -30 Z"/>
+<path data-zone="Корпус" fill="#b96b41" d="M-11 -35 Q0 -40 11 -35 L18 -30 15 -11 18 18 Q0 24 -18 18 L-15 -11 -18 -30 Z"/>
 <ellipse data-zone="Голова" cx="0" cy="-47" rx="12" ry="13" fill="#d2b99a"/>
-<path data-zone="Шляпа" fill="#ab855d" d="M-23 -54 L-13 -58 -10 -68 9 -68 13 -58 23 -55 23 -52 -23 -52 Z"/>
+<path data-zone="Шляпа" fill="#49313a" d="M-23 -54 L-13 -58 -10 -68 9 -68 13 -58 23 -55 23 -52 -23 -52 Z"/>
 <path data-zone="Пистолет" fill="#646e6a" d="M-48 6 L-27 6 -24 9 -26 15 -30 15 -30 10 -48 10 Z"/>
-</g><circle id="heart" cx="0" cy="-15" r="10" fill="#171916"/>
+</g><path d="M-10 -34 L10 -34 L1 -24 Z" fill="#942f31"/><path d="M-15 9 H15 V13 H-15 Z" fill="#513b34"/>
+<path d="M-12 -55 H12" stroke="#e5b476" stroke-width="2"/>
+<path id="muzzle" d="M-49 8 l-12 -7 3 6 -9 2 11 2 -3 5 Z" fill="#ffe197"/>
+<circle id="heart" cx="0" cy="-15" r="10" fill="#211b20" stroke="#ffe0a2" stroke-width="1"/></g>
 </svg></div>
 <p id="result"></p><p id="detail">По сигналу проведи вверх, затем коснись мишени.</p>
 <button type="button" id="action">Начать сессию</button></section>
@@ -53,7 +67,7 @@ function resolveExchange(health, player, bot) {
       applied.push(side);
       const damage = outcomes[attempt.zone][0] ?? 0;
       next[target] = Math.max(0, next[target] - damage);
-      if (next[target] === 0) break;
+      if (next[target] === 0 || attempt.zone === 'Пистолет') break;
     }
   }
   return {
@@ -79,8 +93,8 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle-1] + sorted[middle]) / 2;
 }
 
-const version = 'GD-01-ACTION-15-01';
-const duelLimit = 15;
+const version = 'GD-01-BOT-TARGET-24';
+const duelLimit = 24;
 const windowMs = 1000;
 const drawWindowMs = 2000;
 const shiftDistance = 14;
@@ -94,11 +108,27 @@ const botPlan = [
   { time: 1100, zone: 'Нога' },
   { time: 1750, zone: 'Корпус' }
 ];
+const profiles = [
+  { name: 'Лёгкий', plan: botPlan },
+  { name: 'Средний', plan: [{time:1100, zone:'Корпус'}, {time:1450, zone:'Сердце'}, {time:1300, zone:'Корпус'}] },
+  { name: 'Сложный', plan: [{time:1350, zone:'Голова'}, {time:1100, zone:'Сердце'}, {time:900, zone:'Корпус'}] }
+];
+// Each block covers the full factorial once. Rotate the reversed block to avoid adjacent repeats.
+const block = Array.from({length:12}, (_,i) => ({
+  profile: profiles[i % 3], direct: i % 2 === 0, wide: [1,2].includes(i % 4)
+}));
+const reversed = [...block].reverse();
+const schedule = [...block, ...reversed.slice(3), ...reversed.slice(0,3)];
+const modeName = config => config.direct ? 'Соперник' : 'Прицел';
+const gunName = config => config.wide ? 'Крупный пистолет' : 'Обычный пистолет';
 const get = id => document.getElementById(id);
 const arena = get('arena');
 const target = get('target');
 const heart = get('heart');
 const zones = [...target.querySelectorAll('[data-zone]')].reverse();
+const gun = target.querySelector('[data-zone="Пистолет"]');
+const originalGun = gun.getAttribute('d');
+const wideGun = 'M-61 1 L-28 1 -22 6 -24 22 -34 22 -34 14 -61 14 Z';
 const action = get('action');
 const phase = get('phase');
 const detail = get('detail');
@@ -144,26 +174,41 @@ function showHealth() {
 function start() {
   if (state !== 'idle' && state !== 'done') return;
   clearTimeout(timer);
-  Object.assign(view, { drawAt: null, botShot: null, playerShot: null, resolved: null, tap: null });
+  Object.assign(view, { playerShot: null, resolved: null, tap: null });
   if (!duel || duel.winner) {
     if (duels.length === duelLimit) return;
-    duel = { health: { player: 100, bot: 100 }, exchanges: [], winner: null };
+    duel = { config: schedule[duels.length], health: { player: 100, bot: 100 }, exchanges: [], winner: null };
     duels.push(duel);
     previousPosition = null;
   }
   const previous = duel.exchanges.at(-1);
   const number = duel.exchanges.length + 1;
+  const config = duel.config;
+  const plan = config.profile.plan;
+  const baseShot = plan[(number - 1) % plan.length];
+  const redraw = Boolean(previous?.disarmed);
   exchange = {
-    number,
-    plannedBot: botPlan[(number - 1) % botPlan.length],
+    number, redraw,
+    plannedBot: {zone:baseShot.zone, time:baseShot.time + (redraw ? 400 : 0)},
     before: duel.health,
     shiftPending: previous?.plannedBot.zone === handZone && previous.applied.includes('bot')
   };
   duel.exchanges.push(exchange);
   press = playerAttempt = botAttempt = null;
   target.style.transform = '';
-  target.setAttribute('hidden', '');
-  progress.textContent = 'Дуэль ' + duels.length + ' из ' + duelLimit + ' · Обмен ' + number;
+  const available = positions.filter(position => position !== previousPosition);
+  const position = config.direct ? [50,52] : available[(Math.floor((duels.length - 1) / 12) + number) % available.length];
+  target.toggleAttribute('hidden', !config.direct);
+  arena.dataset.mode = config.direct ? 'direct' : 'sight';
+  gun.setAttribute('d', config.wide ? wideGun : originalGun);
+  target.classList.remove('disarmed');
+  view.drawAt = view.botShot = null;
+  previousPosition = exchange.position = position;
+  target.style.left = position[0] + '%';
+  target.style.top = position[1] + '%';
+  target.classList.remove('firing', 'fallen', 'hit');
+  target.style.setProperty('--draw-time', exchange.plannedBot.time + 'ms');
+  progress.textContent = config.profile.name + ' · ' + modeName(config) + ' · ' + gunName(config) + ' · Дуэль ' + duels.length + ' из ' + duelLimit + ' · Обмен ' + number;
   showHealth();
   result.textContent = '';
   action.hidden = true;
@@ -175,7 +220,10 @@ function start() {
     botTimer = setTimeout(() => {
       botAttempt = exchange.plannedBot;
       const predicted = resolveExchange(duel.health, playerAttempt, botAttempt);
-      if (predicted.applied.includes('bot')) view.botShot = performance.now();
+      if (predicted.applied.includes('bot')) {
+        view.botShot = performance.now();
+        target.classList.add('firing');
+      }
       finishExchange();
     }, exchange.plannedBot.time);
     timer = setTimeout(expireDraw, drawWindowMs + 1);
@@ -193,14 +241,10 @@ function showTarget(input) {
   clearTimeout(timer);
   exchange.gestureInput = input;
   exchange.drawMs = performance.now() - signalAt;
-  const available = positions.filter(position => position !== previousPosition);
-  const position = available[Math.floor(Math.random() * available.length)];
-  previousPosition = exchange.position = position;
-  target.style.left = position[0] + '%';
-  target.style.top = position[1] + '%';
-  target.removeAttribute('hidden');
+  const position = exchange.position;
 
-  if (!exchange.shiftPending) {
+  target.removeAttribute('hidden');
+  if (duel.config.direct || !exchange.shiftPending) {
     exchange.shiftPx = 0;
     openAim();
     return;
@@ -236,7 +280,7 @@ function showTarget(input) {
 function openAim() {
   shownAt = performance.now();
   exchange.openMs = shownAt - signalAt;
-  setState('aim', 'Коснись мишени');
+  setState('aim', exchange.gestureInput === 'mouse' ? 'Кликни по сопернику' : 'Коснись соперника');
   timer = setTimeout(expireAim, windowMs + 1);
 }
 
@@ -253,7 +297,6 @@ function completePlayerAttempt(attempt, skip) {
   playerAttempt = attempt;
   exchange.attempt = attempt;
   exchange.skip = skip;
-  target.setAttribute('hidden', '');
   setState('awaiting-bot', 'Подводим итог обмена');
   finishExchange();
 }
@@ -265,10 +308,13 @@ function finishExchange() {
   exchange.after = duel.health = outcome.health;
   exchange.applied = outcome.applied;
   exchange.tied = outcome.tied;
+  exchange.disarmed = playerAttempt?.zone === 'Пистолет' && outcome.applied.includes('player');
+  target.classList.toggle('disarmed', Boolean(exchange.disarmed));
   duel.winner = outcome.winner;
   showHealth();
 
   view.resolved = performance.now();
+  if (outcome.applied.includes('player')) target.classList.add(duel.winner === 'player' ? 'fallen' : 'hit');
   const title = duel.winner === 'player' ? 'Победа' :
     duel.winner === 'bot' ? 'Поражение' : outcome.tied ? 'Равное время' : 'Обмен завершён';
   const credited = (side, attempt) => {
@@ -278,12 +324,12 @@ function finishExchange() {
   };
   result.textContent = 'Игрок · ' + credited('player', playerAttempt) + ' | Бот · ' + credited('bot', botAttempt);
   if (duel.winner && duels.length === duelLimit) {
-    setState('complete', title, 'Все 15 дуэлей завершены. Отчёт готов.');
+    setState('complete', title, 'Все 24 дуэли завершены. Отчёт готов.');
     report.hidden = false;
     prepareReport();
     return;
   }
-  setState('done', title);
+  setState('done', exchange.disarmed ? 'Пистолет выбит' : !duel.winner && playerAttempt ? credited('player', playerAttempt) : title);
   action.textContent = duel.winner ? 'Следующая дуэль' : 'Следующий обмен';
   action.hidden = !duel.winner;
   if (!duel.winner) timer = setTimeout(start, 1500);
@@ -346,21 +392,30 @@ function prepareReport() {
       ' мс, от окна ' + numberText(median(taps.map(e => e.attempt.fromWindow))) + ' мс.',
     'Бот попал в руку: ' + exchanges.filter(e => e.plannedBot.zone === handZone && e.applied.includes('bot')).length +
       ' | Сдвиг при появлении цели: ' + shifted.length + ' | Окно: ' + windowMs + ' мс',
-    'Дуэль | Итог | Обмен | Ввод | Цель x/y % | Зона или пропуск | Зачёт игрока | Бот (зона и мс) | Зачёт бота | ' +
-      'Сигнал→свайп мс | Сигнал→окно мс | Сигнал→касание мс | Окно→касание мс | Сдвиг CSS px | Здоровье до→после'
+    'Оружие выбито: ' + exchanges.filter(e => e.disarmed).length +
+      ' | Подготовка запасного: +400 мс в следующем обмене.',
+    'Дуэль | Уровень | Режим | Мишень | Итог | Обмен | Ввод | Цель x/y % | Зона или пропуск | Зачёт игрока | Бот (зона и мс) | Зачёт бота | ' +
+      'Сигнал→свайп мс | Сигнал→окно мс | Сигнал→касание мс | Окно→касание мс | Сдвиг CSS px | Здоровье до→после | Выбил оружие | Бот доставал запасной'
   ];
   for (const [index, item] of duels.entries()) {
     for (const e of item.exchanges) {
-      lines.push([index + 1, duelResult(item), e.number, labelInput(e.attempt?.input ?? e.gestureInput) ?? '—',
+      lines.push([index + 1, item.config.profile.name, modeName(item.config), gunName(item.config), duelResult(item), e.number, labelInput(e.attempt?.input ?? e.gestureInput) ?? '—',
         e.position?.join('/') ?? '—', e.attempt?.zone ?? e.skip,
         e.tied ? 'равное время' : e.applied.includes('player') ? 'да' : 'нет',
         e.plannedBot.zone + ' ' + e.plannedBot.time, e.applied.includes('bot') ? 'да' : 'нет',
         numberText(e.drawMs), numberText(e.openMs), numberText(e.attempt?.time), numberText(e.attempt?.fromWindow),
-        e.shiftUnavailable ? 'недоступен' : (e.shiftPx ?? '—'), hp(e.before) + '→' + hp(e.after)
+        e.shiftUnavailable ? 'недоступен' : (e.shiftPx ?? '—'), hp(e.before) + '→' + hp(e.after), e.disarmed ? 'да' : 'нет', e.redraw ? 'да' : 'нет'
       ].join(' | '));
     }
   }
-  get('report-summary').textContent = '15 из 15 · Побед ' + wins + ' · Поражений ' + (duels.length - wins);
+  lines.push('', 'Уровень | Режим | Мишень | Дуэлей | Побед | Поражений | Выбито');
+  for (const config of block) {
+    const games = duels.filter(d => d.config === config);
+    const won = games.filter(d => d.winner === 'player').length;
+    lines.push([config.profile.name, modeName(config), gunName(config), games.length, won,
+      games.length - won, games.flatMap(d => d.exchanges).filter(e => e.disarmed).length].join(' | '));
+  }
+  get('report-summary').textContent = '24 из 24 · Побед ' + wins + ' · Поражений ' + (duels.length - wins);
   reportText.value = lines.join('\n');
 }
 
@@ -381,7 +436,7 @@ get('copy-report').addEventListener('click', async () => {
 // The scenery uses a fixed illustration space. The interactive target remains in CSS pixels.
 const canvas = get('street');
 const ctx = canvas.getContext('2d');
-const view = { drawAt: null, botShot: null, playerShot: null, resolved: null, tap: null };
+const view = { playerShot: null, resolved: null, tap: null };
 const ink = '#33252e';
 function shape(color, points) {
   ctx.fillStyle = color;
@@ -428,40 +483,40 @@ function landscape() {
     stroke('#bf8966',1.5,x,y,x+2+i%6,y);
   }
 }
-function outlaw(now) {
-  const elapsed=view.drawAt===null?0:Math.max(0,now-view.drawAt);
-  const ready=view.drawAt===null?0:Math.min(1,elapsed/(exchange?.plannedBot.time || 650));
-  const hit=view.resolved!==null && exchange.applied.includes('player');
-  const fallen=hit && duel.winner==='player';
-  const age=now-view.resolved;
-  const blend=hit?Math.min(1,age/340):0;
-  oval('#a5775b',200,232,26,5);
-  ctx.save();ctx.translate(200,232);
-  ctx.rotate(fallen?blend*.98:hit?Math.sin(blend*Math.PI)*.13:0);
-  ctx.translate(0,-2);
-  shape(ink,[[-15,-52],[-2,-52],[-6,-4],[-20,-3]]);
-  shape('#49343a',[[0,-52],[14,-51],[21,-4],[8,-4]]);
-  rect('#362833',-22,-6,17,6);rect('#362833',8,-6,19,6);
-  shape('#63414a',[[-15,-91],[11,-92],[22,-72],[16,-47],[-17,-47],[-21,-73]]);
-  shape('#b77b57',[[-13,-88],[-3,-83],[-8,-55],[-18,-53]]);
-  shape('#d19b6d',[[1,-83],[10,-89],[15,-65],[6,-54]]);
-  rect('#382a32',-17,-55,34,5);rect('#edbc73',-2,-55,6,5);
-  stroke('#533741',9,14,-82,21,-61);
-  oval('#bf865d',21,-58,4.5,5);
-  oval('#c38c65',0,-103,12,15);
-  shape('#613e41',[[-12,-107],[11,-108],[9,-102],[-10,-100]]);
-  shape('#894945',[[-11,-90],[9,-91],[0,-78]]);
-  shape(ink,[[-24,-109],[-12,-113],[-10,-128],[-2,-131],[7,-127],[12,-129],[15,-114],[25,-111],[16,-107],[-12,-106]]);
-  stroke('#b58b67',2,-11,-115,13,-115);
-  ctx.save();ctx.translate(-13,-83);ctx.rotate(ready*1.36);
-  stroke('#7c5050',10,0,0,-6,16);stroke('#805353',8,-6,16,-4,27);
-  oval('#d09b70',-4,27,4.5,5);
-  shape('#33313a',[[-7,26],[-2,25],[-1,30],[-2,43],[-7,43]]);
-  if(view.botShot!==null && now-view.botShot<150) {
-    shape('#ffda69',[[-4,42],[-11,52],[-6,51],[-4,63],[0,51],[4,53]]);
-  }
-  ctx.restore();ctx.restore();
-}
+function outlaw(now) {
+  const elapsed=view.drawAt===null?0:Math.max(0,now-view.drawAt);
+  const ready=view.drawAt===null?0:Math.min(1,elapsed/(exchange?.plannedBot.time || 650));
+  const hit=view.resolved!==null && exchange.applied.includes('player');
+  const fallen=hit && duel.winner==='player';
+  const age=now-view.resolved;
+  const blend=hit?Math.min(1,age/340):0;
+  oval('#a5775b',200,232,26,5);
+  ctx.save();ctx.translate(200,232);
+  ctx.rotate(fallen?blend*.98:hit?Math.sin(blend*Math.PI)*.13:0);
+  ctx.translate(0,-2);
+  shape(ink,[[-15,-52],[-2,-52],[-6,-4],[-20,-3]]);
+  shape('#49343a',[[0,-52],[14,-51],[21,-4],[8,-4]]);
+  rect('#362833',-22,-6,17,6);rect('#362833',8,-6,19,6);
+  shape('#63414a',[[-15,-91],[11,-92],[22,-72],[16,-47],[-17,-47],[-21,-73]]);
+  shape('#b77b57',[[-13,-88],[-3,-83],[-8,-55],[-18,-53]]);
+  shape('#d19b6d',[[1,-83],[10,-89],[15,-65],[6,-54]]);
+  rect('#382a32',-17,-55,34,5);rect('#edbc73',-2,-55,6,5);
+  stroke('#533741',9,14,-82,21,-61);
+  oval('#bf865d',21,-58,4.5,5);
+  oval('#c38c65',0,-103,12,15);
+  shape('#613e41',[[-12,-107],[11,-108],[9,-102],[-10,-100]]);
+  shape('#894945',[[-11,-90],[9,-91],[0,-78]]);
+  shape(ink,[[-24,-109],[-12,-113],[-10,-128],[-2,-131],[7,-127],[12,-129],[15,-114],[25,-111],[16,-107],[-12,-106]]);
+  stroke('#b58b67',2,-11,-115,13,-115);
+  ctx.save();ctx.translate(-13,-83);ctx.rotate(ready*1.36);
+  stroke('#7c5050',10,0,0,-6,16);stroke('#805353',8,-6,16,-4,27);
+  oval('#d09b70',-4,27,4.5,5);
+  if (!exchange?.disarmed) shape('#33313a',[[-7,26],[-2,25],[-1,30],[-2,43],[-7,43]]);
+  if(view.botShot!==null && now-view.botShot<150) {
+    shape('#ffda69',[[-4,42],[-11,52],[-6,51],[-4,63],[0,51],[4,53]]);
+  }
+  ctx.restore();ctx.restore();
+}
 function renderStreet(now) {
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
   if(w && h) {
@@ -469,7 +524,8 @@ function renderStreet(now) {
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     }
     ctx.setTransform(canvas.width/400,0,0,canvas.height/300,0,0);
-    landscape();outlaw(now);
+    landscape();
+    if (duel && !duel.config.direct) outlaw(now);
     if(view.playerShot!==null && now-view.playerShot<250 && view.tap) {
       const age=(now-view.playerShot)/250;
       ctx.globalAlpha=1-age;
