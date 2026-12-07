@@ -1,35 +1,27 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameDev · 24 дуэли</title>
+﻿<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Свободная дуэль · GameDev</title>
 <style>
-*{box-sizing:border-box} [hidden]{display:none!important}
-body{margin:0;background:#f1ecdf;color:#252b26;font:16px/1.4 system-ui}main{max-width:540px;margin:auto;padding:14px 12px}h1{font:bold 28px Georgia;margin:0 0 12px}h2{margin:0 0 8px;font-size:22px}p{margin:6px 0}.card{background:#fffcf5;padding:12px;border-radius:10px;border:1px solid #c5bcaa}.arena{height:clamp(224px,50dvh,380px);position:relative;overflow:hidden;background:#e8eee5;border:1px solid #a2afa2;border-radius:8px;margin:10px 0;touch-action:none;user-select:none;-webkit-user-select:none}.arena[data-state="draw"]{background:#dce9cf;border:2px solid #426c45}svg{position:absolute;width:128px;height:128px;transform:translate(-50%,-50%)}button{touch-action:manipulation;background:#244737;color:white;border:0;border-radius:6px;padding:10px 14px;font:inherit;min-height:44px;width:100%;margin-top:8px}small{display:block;margin-top:9px;color:#4c584f}#result{font-weight:700}
-textarea{box-sizing:border-box;width:100%;min-height:12em;font:13px monospace}#report{margin-top:12px}#report label{display:block;margin-top:8px}#device{width:100%;font:inherit}
-body{background:#252029;color:#ffdfac}main{max-width:540px;padding:12px}h1{letter-spacing:.02em;font-size:26px}.card{position:relative;background:#382b31;border:1px solid #695148;color:#ffedcc}.arena,.arena[data-state="draw"]{border:0;border-radius:5px;height:clamp(240px,48dvh,390px);background:#ddae84}#street{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#target{z-index:2;filter:drop-shadow(0 2px 4px #45353588)}#target[hidden]{display:none}#series-progress{font-size:14px;color:#ffdda1}button{background:#efbb76;color:#32242a;font-weight:700}#phase{font-size:21px}#result,#duel-health,#detail{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#meters{display:flex;gap:24px;font-size:13px}#meters label{flex:1}meter{display:block;width:100%;height:18px;accent-color:#91d69c}#cue{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);border-radius:50%;background:#272631e6;color:#ffe09d;width:48px;height:48px;text-align:center;font:bold 36px/48px system-ui;pointer-events:none}#cue:empty{display:none}.arena[data-state=draw] #cue{background:#29593c;animation:lift .7s ease-out infinite}.arena[data-state=aim]{box-shadow:inset 0 0 0 3px #fff}#phase[data-win=player]{color:#a4e1a5}#phase[data-win=bot]{color:#ffaf96}@keyframes lift{to{translate:0 -9px}}@media(prefers-reduced-motion:reduce){#cue{animation:none!important}}#report-text{background:#fff7df}
-#target{left:50%;top:52%;overflow:visible}#muzzle{opacity:0}#target.firing #muzzle{animation:flash .18s both}
-#figure{transform-origin:0px 64px}#target.hit #figure{animation:recoil .3s}#target.fallen #figure{transform:rotate(72deg);transition:transform .35s}
-.arena[data-state=draw] [data-zone="Пистолет"]{animation:ready var(--draw-time,.65s) ease-out both;transform-origin:-26px 10px}
-.arena[data-state=aim]{cursor:crosshair}#target #heart{opacity:.5}.arena[data-state=aim] #heart{opacity:1}
-@keyframes ready{from{transform:rotate(-62deg)}to{transform:rotate(0)}}
-@keyframes recoil{40%{transform:rotate(10deg)}}@keyframes flash{from{opacity:1}to{opacity:0}}
-.scope{display:none}[data-mode=sight] .scope{display:block}
-[data-zone="Пистолет"]{fill:#425666;stroke:#fff0ad;stroke-width:1.3}
-#target.disarmed [data-zone="Пистолет"]{animation:dropGun .5s ease-in forwards}
-@keyframes dropGun{to{transform:translate(-10px,45px) rotate(-12deg);opacity:.25}}
-#holsters{position:fixed;inset:0;z-index:5;pointer-events:none}
-[data-holster]{pointer-events:auto;touch-action:none;user-select:none;position:absolute;bottom:env(safe-area-inset-bottom,0px);width:clamp(64px,18vw,90px);height:86px;cursor:grab;background:#3e3034ed;border-radius:12px}
-[data-holster=left]{left:env(safe-area-inset-left,0px)}[data-holster=right]{right:env(safe-area-inset-right,0px)}
-[data-holster] svg{width:100%;height:100%;transform:none;inset:0;pointer-events:none}
-[data-holster=left] svg{transform:scaleX(-1)}
-body[data-hand=left] [data-holster=left] .sidearm,body[data-hand=right] [data-holster=right] .sidearm{transform:translateY(-19px)}
-.glove{opacity:0}body[data-hand=left] [data-holster=left] .glove,body[data-hand=right] [data-holster=right] .glove{opacity:1}.sidearm{transition:transform .15s}body{padding-bottom:95px}
-#reticle{position:absolute;left:50%;top:52%;z-index:3;pointer-events:none;width:34px;height:34px;border:3px dashed #ffd86f;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #412c26}
-#backdrop-rival{display:none;left:50%;top:52%;width:128px;height:128px;pointer-events:none}
-[data-mode=sight] #backdrop-rival{display:block}#backdrop-rival .scope,#backdrop-rival [d^="M-49 8"]{display:none}
-#backdrop-rival.disarmed [data-zone="Пистолет"]{animation:dropGun .5s ease-in forwards}
-</style></head><body><main><h1>24 дуэли</h1>
-<section class="card"><h2 id="phase" aria-live="polite">Готов к дуэли?</h2><p id="series-progress">Свайп ↑ от любой кобуры · тап по сопернику</p>
-<div id="meters"><label>Ты <meter id="hp-player" max="100" value="100"></meter></label><label>Соперник <meter id="hp-bot" max="100" value="100"></meter></label></div><p id="duel-health" hidden></p><div id="arena" class="arena" data-state="idle"><canvas id="street" aria-hidden="true"></canvas><span id="cue" aria-hidden="true">↑</span><span id="reticle" hidden aria-hidden="true"></span><svg id="target" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Соперник">
-<circle class="scope" r="78" fill="#fff0cb" stroke="#704e36" stroke-width="2"/><ellipse cx="0" cy="66" rx="29" ry="4" fill="#39252d" opacity=".32"/>
+:root{--paper:#f6e8d2;--muted:#c6b39e;--gold:#fbc783;--panel:#30272b;--line:#57474a;--green:#a4d3ac;color-scheme:dark;font:16px/1.4 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--paper);background:#211c21}main{width:min(100%,650px);margin:auto;padding:12px max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif}h1{font-size:clamp(26px,5vw,37px)}h2{font-size:21px}.header,.row,.meters,.weaponRow{display:flex;align-items:center;justify-content:space-between;gap:10px}.header{margin-bottom:10px}.card,details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+button,select{font:inherit;color:var(--paper);border:1px solid #806964;background:#443437;border-radius:9px;padding:9px 12px;min-height:44px}button{cursor:pointer;font-weight:650}button:active{background:#664a45}.primary{color:#32252a;background:var(--gold);border-color:var(--gold)}button[disabled]{opacity:.55}select{width:100%}label,small,.muted{color:var(--muted)}label{display:block;font-size:.88rem}label select{display:block;margin-top:3px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.wide{width:100%}summary{cursor:pointer;padding:4px;font-weight:650}#tasks{margin-top:12px}#brief{margin:10px 0}.meters>div{flex:1;font-size:.83rem}progress{display:block;width:100%;height:7px;accent-color:var(--green)}.meters>div+div progress{accent-color:#e7a47f}
+#arena{height:clamp(215px,37svh,320px);position:relative;overflow:hidden;border-radius:9px;background:#d6a47c;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;margin:8px 0}#street{width:100%;height:100%;display:block}#target{position:absolute;top:53%;left:50%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}#cue{position:absolute;top:7px;left:50%;transform:translateX(-50%);border-radius:22px;padding:3px 12px;background:#2a2026e8;color:var(--gold);white-space:nowrap;font-weight:bold}
+#ring,#impact{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%)}#ring{border:1.5px dashed #fef6d7;box-shadow:0 0 0 1px #32252bba}#impact{background:#b72722;border:1.5px solid white;width:9px;height:9px}
+#holsters{position:absolute;inset:auto 5px 4px;display:flex;justify-content:space-between;pointer-events:none}.holster{border:1px solid #efc39588;border-radius:9px;background:#342731dd;pointer-events:auto;color:#ffe3b5;padding:3px 8px;font-size:.75rem;min-width:70px;line-height:1.2;text-align:center;cursor:grab}.holster svg{display:block;height:38px;margin:auto}.holster[data-hand=left] svg{transform:scaleX(-1)}.holster.active{outline:2px solid var(--gold)}.holster.active .sidearm,.holster.dropped .sidearm{visibility:hidden}
+#indicators{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.84rem;margin-bottom:6px}#spreadMeter{accent-color:var(--gold)}#weapons,.feedback,.instruction{font-size:.9rem}.feedback{border-left:3px solid var(--gold);padding-left:9px;margin:8px 0}.instruction{color:#e7cda5}#controls,#ending .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}#controls button{flex:auto}#ending{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}textarea,pre{width:100%;font:12px/1.45 ui-monospace,monospace;color:var(--paper);background:#211d20;border:0;border-radius:6px;padding:8px}textarea{min-height:10rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}#export button{margin:8px 0}[hidden]{display:none!important}
+@media(max-height:680px){main{padding-top:5px}.header{margin-bottom:5px}#arena{height:210px}.card{padding:9px}}
+</style></head><body><main>
+<header class="header"><h1>Свободная дуэль</h1><button id="exit" hidden>Выйти</button></header>
+<section id="menu" class="card"><canvas id="panorama" width="800" height="280" aria-hidden="true" style="width:100%;display:block;border-radius:8px;margin-bottom:12px"></canvas><h2>Условия дуэли</h2><div class="fields">
+<label>Дистанция<select id="distance"><option value="near">Ближняя</option><option value="mid" selected>Средняя</option><option value="far">Дальняя</option></select></label>
+<label>Соперник<select id="level"><option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="hard">Сложный</option></select></label></div>
+<button id="start" class="primary wide">Начать дуэль</button><button id="learn" class="wide" style="margin-top:7px">Пройти обучение · средняя дистанция</button>
+<details id="tasks"><summary>Проверки механики</summary><label>Задание<select id="task"></select></label><label id="gapLabel" hidden>Разница между выстрелами<select id="gap"></select></label><p id="brief" class="muted"></p><button id="run">Начать задание</button></details></section>
+<section id="game" class="card" hidden><div class="meters"><div>Ты · <b id="pHP">100</b> HP<progress id="pBar" max="100" value="100"></progress></div><div>Соперник · <b id="bHP">100</b> HP<progress id="bBar" max="100" value="100"></progress></div></div>
+<div id="arena"><canvas id="street" width="800" height="600"></canvas>
+<svg id="target" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Соперник">
+<ellipse cx="0" cy="66" rx="29" ry="4" fill="#39252d" opacity=".32"/>
 <g id="figure">
 <g fill="#715348" stroke="#35272d" stroke-width="0.8" stroke-linejoin="round">
 <path data-zone="Нога" d="M-16 18 L0 18 -3 65 -16 66 -21 63 Z M0 18 L16 18 22 62 17 66 5 65 Z"/>
@@ -40,474 +32,58 @@ body[data-hand=left] [data-holster=left] .sidearm,body[data-hand=right] [data-ho
 <path data-zone="Шляпа" fill="#49313a" d="M-23 -54 L-13 -58 -10 -68 9 -68 13 -58 23 -55 23 -52 -23 -52 Z"/>
 <path data-zone="Пистолет" fill="#646e6a" d="M-48 6 L-27 6 -24 9 -26 15 -30 15 -30 10 -48 10 Z"/>
 </g><path d="M-10 -34 L10 -34 L1 -24 Z" fill="#942f31"/><path d="M-15 9 H15 V13 H-15 Z" fill="#513b34"/>
-<path d="M-12 -55 H12" stroke="#e5b476" stroke-width="2"/>
-<path id="muzzle" d="M-49 8 l-12 -7 3 6 -9 2 11 2 -3 5 Z" fill="#ffe197"/>
-<circle id="heart" cx="0" cy="-15" r="10" fill="#211b20" stroke="#ffe0a2" stroke-width="1"/><g class="marks" fill="#e3332f" stroke="#fff4ca" stroke-width="1" pointer-events="none"></g></g>
-</svg></div>
-<p id="result"></p><p id="detail">По сигналу проведи вверх, затем коснись мишени.</p>
-<button type="button" id="action">Начать сессию</button></section>
-<div id="holsters" hidden aria-label="Кобуры"></div>
-<section id="report" class="card" hidden><h2>Отчёт сессии</h2><p id="report-summary"></p>
-<button type="button" id="copy-report">Скопировать отчёт</button>
-<p id="report-status" aria-live="polite"></p>
-<label>Модель устройства, ориентация и палец (по желанию)<input id="device" type="text"></label>
-<textarea readonly id="report-text" aria-label="Текст отчёта"></textarea></section>
-</main><script>
-const outcomes = {
-  'Сердце': [100,'Здоровье цели исчерпано.'],
-  'Голова': [100,'Здоровье цели исчерпано.'],
-  'Корпус': [40,'У цели осталось 60 очков здоровья.'],
-  'Рука с пистолетом': [25,'Прицел сбит.'],
-  'Нога': [15,'У цели осталось 85 очков здоровья.'],
-  'Шляпа': [0,'Шляпа сбита.'],
-  'Пистолет': [0,'Оружие выбито.'],
-  'Свободная рука': [null,'Урон для этой зоны открыт.'],
-  'Промах': [0,'Касание за пределами силуэта.']
+<path id="hatband" d="M-12 -55 H12" stroke="#e5b476" stroke-width="2"/>
+
+<circle id="heart" data-zone="Сердце" cx="0" cy="-15" r="10" fill="#211b20" stroke="#ffe0a2" stroke-width="1"/><g class="marks" fill="#e3332f" stroke="#fff4ca" stroke-width="1" pointer-events="none"></g></g>
+</svg>
+<div id="ring" hidden></div><div id="impact" hidden></div><div id="cue">Жди сигнала</div><div id="holsters"></div></div>
+<div id="indicators"><div><b id="ready"></b><progress id="readyMeter" max="1"></progress></div><div><b id="spread"></b><progress id="spreadMeter"></progress></div></div>
+<p id="weapons"></p><p id="feedback" class="feedback" aria-live="polite"></p><p id="botMessage" class="muted"></p><p id="lastHit" class="muted"></p>
+<p id="hint" class="instruction"></p><div id="controls"><button id="reload">Перезарядить</button><button id="pickLeft" hidden>Поднять левый</button><button id="pickRight" hidden>Поднять правый</button><button id="pair" hidden>Выполнить пару выстрелов</button></div>
+<section id="ending" hidden><h2 id="title"></h2><p id="reason"></p><div class="row"><button id="again" class="primary">Реванш</button><button id="back">В меню</button></div></section></section>
+<details id="export"><summary>Общий отчёт</summary><p id="summary"></p>
+<details id="notes"><summary>Запись ведущего после игры</summary><p class="muted">Запиши ответы без имён. Укажи номер дуэли, если их несколько.</p>
+<label>Что игрок сделал сам? Устройство, ориентация и палец<textarea id="observed" rows="2" style="min-height:3em"></textarea></label>
+<label>Как игрок объяснил исход? Его слова<textarea id="explanation" rows="2" style="min-height:3em"></textarea></label>
+<label>Оценка справедливости со слов игрока<textarea id="fairness" rows="2" style="min-height:3em"></textarea></label>
+<label>Почему игрок выбрал реванш или остановился?<textarea id="rematchReason" rows="2" style="min-height:3em"></textarea></label></details>
+<button id="copy">Скопировать общий отчёт</button><p id="copyStatus" role="status"></p><textarea id="output" readonly aria-label="Общий отчёт"></textarea></details>
+<details><summary>Параметры QA</summary><pre id="params"></pre></details></main><script>
+'use strict';
+const VERSION='GD-01-FREEFIRE-IPHONE-QA-01';
+const cfg={
+  size:{near:160,mid:128,far:96}, capacity:6, readyMs:250, recoilMs:500, reloadMs:1500, pickupMs:900, tieMs:50,
+  recoilRadiusPx:24, woundRadiusPx:12, signalDelayMs:850, swipePx:24, hp:100,
+  damage:{'Сердце':100,'Голова':100,'Корпус':40,'Рука с пистолетом':25,'Свободная рука':15,'Нога':15,'Шляпа':0,'Пистолет':0,'Промах':0},
+  bot:{easy:{reaction:900,pace:940,error:32},medium:{reaction:620,pace:690,error:22},hard:{reaction:410,pace:390,error:14}},
+  gaps:[49,50,51], drillAmmo:1
 };
-
-function resolveExchange(health, player, bot) {
-  const next = { ...health };
-  const hits = [
-    { side: 'player', target: 'bot', attempt: player },
-    { side: 'bot', target: 'player', attempt: bot }
-  ].filter(({ attempt }) => attempt && attempt.zone !== 'Промах');
-  const tied = hits.length === 2 && player.time === bot.time;
-  const applied = [];
-  if (!tied) {
-    hits.sort((a, b) => a.attempt.time - b.attempt.time);
-    for (const { side, target, attempt } of hits) {
-      applied.push(side);
-      const damage = outcomes[attempt.zone][0] ?? 0;
-      next[target] = Math.max(0, next[target] - damage);
-      if (next[target] === 0 || attempt.zone === 'Пистолет') break;
-    }
-  }
-  return {
-    health: next,
-    applied,
-    tied,
-    winner: next.player === 0 ? 'bot' : next.bot === 0 ? 'player' : null
-  };
+const $=id=>document.getElementById(id);
+const hands=['left','right'], handName={left:'левая',right:'правая'}, other=h=>h==='left'?'right':'left';
+const names={free:'Свободная дуэль',learn:'Обучение',recoil:'Быстрый и выжданный',wound:'Ранение · та же рука',swap:'Ранение · другая кобура',empty:'Пустой барабан',drop:'Выбивание и поднятие',tie:'Почти одновременно'};
+const briefs={recoil:'Сделай выстрел, следующий — с остаточной отдачей. Затем дождись полного восстановления и выстрели ещё раз.',
+ wound:'Достань правый револьвер. После заданного ранения выстрели правой рукой в корпус.',
+ swap:'Достань правый револьвер. После того же ранения достань левый и выстрели в корпус.',
+ empty:'В каждом барабане один патрон. Добейся пустого щелчка, перезаряди и выстрели.',
+ drop:'Намеренная зона первого попадания — револьвер соперника. Затем соперник выбьет оба твоих. Подними один и выстрели.',
+ tie:'Стенд разыграет два выстрела в сердце по управляемым часам. Выбери интервал.'};
+for(const key of Object.keys(briefs)) $('task').add(new Option(names[key],key));
+for(const gap of cfg.gaps) $('gap').add(new Option(gap+' мс',gap));
+$('gap').value=cfg.tieMs;
+function showBrief(){ $('brief').textContent='Средняя дистанция · '+briefs[$('task').value]; $('gapLabel').hidden=$('task').value!=='tie'; }
+$('task').onchange=showBrief;showBrief();
+$('params').textContent='Размеры (CSS px), время (мс), радиусы (CSS px). Ошибка выбора точки бота — в единицах SVG.\n'+JSON.stringify(cfg,null,2);
+const target=$('target'), arena=$('arena'), ring=$('ring'), impact=$('impact');
+const zones=[...target.querySelectorAll('[data-zone]')].reverse();
+const arm='Рука с пистолетом', gun='Пистолет', miss='Промах';
+const label={player:'Ты',bot:'Соперник'};
+const holsterSvg='<svg viewBox="0 0 80 84" aria-hidden="true"><g class="sidearm"><path d="M17 16 L54 16 L64 24 L60 32 L46 28 L43 44 L34 43 L36 26 L17 26 Z" fill="#abc2bc" stroke="#352930" stroke-width="3"/><path class="glove" d="M49 25 Q51 20 55 22 L64 25 Q69 27 69 34 L79 43 L72 52 L57 42 Q50 39 48 31 Q46 27 49 25Z" fill="#c18a5f" stroke="#533b34" stroke-width="2"/></g><path d="M11 30 Q32 36 54 29 L49 60 Q45 76 30 78 Q18 73 16 61 Z" fill="#9a5334" stroke="#3c2728" stroke-width="3"/><path d="M17 39 Q33 45 49 38" fill="none" stroke="#f0bc7e" stroke-width="3"/><circle cx="34" cy="44" r="3" fill="#f9c274"/></svg>';
+for(const h of hands){
+ const el=document.createElement('div');el.className='holster';el.dataset.hand=h;
+ el.innerHTML=holsterSvg+'<span></span>';el.setAttribute('aria-label','Кобура · '+handName[h]+', свайп вверх');$('holsters').append(el);
 }
-
-function classify(x, y) {
-  const dx = x - heart.cx.baseVal.value;
-  const dy = y - heart.cy.baseVal.value;
-  if (dx * dx + dy * dy <= heart.r.baseVal.value ** 2 + 1e-8) return 'Сердце';
-  const point = new DOMPoint(x, y);
-  return zones.find(zone => zone.isPointInFill(point))?.dataset.zone ?? 'Промах';
-}
-
-function median(values) {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a,b) => a-b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle-1] + sorted[middle]) / 2;
-}
-
-const version = 'GD-01-HOLSTERS-24';
-const duelLimit = 24;
-const windowMs = 1000;
-const drawWindowMs = 2000;
-const shiftDistance = 14;
-const shiftDuration = 180;
-const positions = [[30,30], [70,30], [30,70], [70,70]];
-const handZone = 'Рука с пистолетом';
-const botPlan = [
-  { time: 650, zone: handZone },
-  { time: 1450, zone: 'Корпус' },
-  { time: 1500, zone: 'Шляпа' },
-  { time: 1100, zone: 'Нога' },
-  { time: 1750, zone: 'Корпус' }
-];
-const profiles = [
-  { name: 'Лёгкий', plan: botPlan },
-  { name: 'Средний', plan: [{time:1100, zone:'Корпус'}, {time:1450, zone:'Сердце'}, {time:1300, zone:'Корпус'}] },
-  { name: 'Сложный', plan: [{time:1350, zone:'Голова'}, {time:1100, zone:'Сердце'}, {time:900, zone:'Корпус'}] }
-];
-const distances = [
-  {name:'Близко', size:160}, {name:'Средняя дистанция', size:128}, {name:'Далеко', size:96}
-];
-const block = profiles.flatMap(profile => distances.map(distance => ({profile,distance,direct:true})));
-const schedule = Array.from({length:21}, (_, i) => {
-  const level = i % 3;
-  return block[level * 3 + (level + Math.floor(i/3)) % 3];
-});
-const originalModes = profiles.map(profile => ({profile, distance:distances[1], direct:false}));
-schedule.push(...originalModes);
-const modeName = config => config.direct ? 'Соперник' : 'Отдельный прицел';
-const distanceName = config => config.distance.name + ' ' + config.distance.size + ' px';
-const get = id => document.getElementById(id);
-for (const [side,label] of [['left','Левая'],['right','Правая']]) {
-  const el = document.createElement('div');
-  el.dataset.holster = side;
-  el.setAttribute('aria-label',label+' кобура, свайп вверх');
-  el.innerHTML = '<svg viewBox="0 0 80 84" aria-hidden="true"><g class="sidearm"><path d="M17 16 L54 16 L64 24 L60 32 L46 28 L43 44 L34 43 L36 26 L17 26 Z" fill="#abc2bc" stroke="#352930" stroke-width="3"/><path class="glove" d="M49 25 Q51 20 55 22 L64 25 Q69 27 69 34 L79 43 L72 52 L57 42 Q50 39 48 31 Q46 27 49 25Z" fill="#c18a5f" stroke="#533b34" stroke-width="2"/></g><path d="M11 30 Q32 36 54 29 L49 60 Q45 76 30 78 Q18 73 16 61 Z" fill="#9a5334" stroke="#3c2728" stroke-width="3"/><path d="M17 39 Q33 45 49 38" fill="none" stroke="#f0bc7e" stroke-width="3"/><circle cx="34" cy="44" r="3" fill="#f9c274"/></svg>';
-  get('holsters').append(el);
-}
-const arena = get('arena');
-const target = get('target');
-const heart = get('heart');
-const zones = [...target.querySelectorAll('[data-zone]')].reverse();
-const backdropRival = target.cloneNode(true);
-backdropRival.id = 'backdrop-rival';
-backdropRival.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-target.before(backdropRival);
-const markLayers = [target,backdropRival].map(svg => svg.querySelector('.marks'));
-const gun = target.querySelector('[data-zone="Пистолет"]');
-
-const wideGun = 'M-61 1 L-28 1 -22 6 -24 22 -34 22 -34 14 -61 14 Z';
-const action = get('action');
-const phase = get('phase');
-const detail = get('detail');
-const result = get('result');
-const healthText = get('duel-health');
-const progress = get('series-progress');
-const report = get('report');
-const reportText = get('report-text');
-const reportStatus = get('report-status');
-const duels = [];
-const centeredTarget = 'translate(-50%, -50%)';
-
-let state = 'idle';
-let duel;
-let exchange;
-let signalAt;
-let shownAt;
-let previousPosition;
-let press;
-let timer;
-let botTimer;
-let playerAttempt;
-let botAttempt;
-let targetMotion;
-
-function setState(value, title, help = '') {
-  state = value;
-  arena.dataset.state = value;
-  const cues = { waiting: '···', draw: '↑', done: duel?.winner === 'player' ? '★' : duel?.winner === 'bot' ? '×' : '', complete: duel?.winner === 'player' ? '★' : '×' };
-  get('cue').textContent = cues[value] ?? '';
-  phase.dataset.win = duel?.winner || '';
-  phase.textContent = title;
-  detail.textContent = help;
-}
-
-function showHealth() {
-  get('hp-player').value = duel.health.player;
-  get('hp-bot').value = duel.health.bot;
-  healthText.hidden = false;
-  healthText.textContent = 'Здоровье · Игрок ' + duel.health.player + ' / 100 · Бот ' + duel.health.bot + ' / 100';
-}
-
-function start() {
-  if (state !== 'idle' && state !== 'done') return;
-  clearTimeout(timer);
-  Object.assign(view, { playerShot: null, resolved: null, tap: null });
-  if (!duel || duel.winner) {
-    if (duels.length === duelLimit) return;
-    duel = { config: schedule[duels.length], health: { player: 100, bot: 100 }, exchanges: [], winner: null };
-    duels.push(duel);
-    previousPosition = null;
-  }
-  if (!duel.exchanges.length) {
-    for (const layer of markLayers) layer.replaceChildren();
-  }
-  const previous = duel.exchanges.at(-1);
-  const number = duel.exchanges.length + 1;
-  const config = duel.config;
-  const plan = config.profile.plan;
-  const baseShot = plan[(number - 1) % plan.length];
-  const redraw = Boolean(previous?.disarmed);
-  exchange = {
-    number, redraw,
-    plannedBot: {zone:baseShot.zone, time:baseShot.time + (redraw ? 400 : 0)},
-    before: duel.health,
-    shiftPending: previous?.plannedBot.zone === handZone && previous.applied.includes('bot')
-  };
-  duel.exchanges.push(exchange);
-  press = playerAttempt = botAttempt = null;
-  target.style.transform = '';
-  const available = positions.filter(position => position !== previousPosition);
-  const position = config.direct ? [50,52] : available[(Math.floor((duels.length - 1) / 12) + number) % available.length];
-  target.toggleAttribute('hidden', !config.direct);
-  arena.dataset.mode = config.direct ? 'direct' : 'sight';
-  gun.setAttribute('d', wideGun);
-  target.style.width = target.style.height = config.distance.size + 'px';
-  arena.style.setProperty('--rival-size', config.distance.size + 'px');
-  get('holsters').hidden = false;
-  delete document.body.dataset.hand;
-  target.classList.remove('disarmed');
-  backdropRival.classList.remove('disarmed');
-  backdropRival.querySelector('[data-zone="Пистолет"]').setAttribute('d',wideGun);
-  view.drawAt = view.botShot = null;
-  previousPosition = exchange.position = position;
-  target.style.left = position[0] + '%';
-  target.style.top = position[1] + '%';
-  target.classList.remove('firing', 'fallen', 'hit');
-  target.style.setProperty('--draw-time', exchange.plannedBot.time + 'ms');
-  progress.textContent = config.profile.name + ' · ' + modeName(config) + ' · ' + distanceName(config) + ' · Дуэль ' + duels.length + ' из ' + duelLimit + ' · Обмен ' + number;
-  showHealth();
-  result.textContent = '';
-  action.hidden = true;
-  setState('waiting', 'Жди сигнала');
-
-  timer = setTimeout(() => {
-    view.drawAt = signalAt = performance.now();
-    setState('draw', 'Свайп ↑ от кобуры', 'На ПК зажми левую кнопку на кобуре, потяни вверх и отпусти.');
-    botTimer = setTimeout(() => {
-      botAttempt = exchange.plannedBot;
-      const predicted = resolveExchange(duel.health, playerAttempt, botAttempt);
-      if (predicted.applied.includes('bot')) {
-        view.botShot = performance.now();
-        target.classList.add('firing');
-      }
-      finishExchange();
-    }, exchange.plannedBot.time);
-    timer = setTimeout(expireDraw, drawWindowMs + 1);
-  }, 650 + Math.random() * 450);
-}
-
-function expireDraw() {
-  if (state !== 'draw') return;
-  const remaining = signalAt + drawWindowMs - performance.now();
-  if (remaining >= 0) timer = setTimeout(expireDraw, remaining + 1);
-  else completePlayerAttempt(null, 'не было свайпа');
-}
-
-function showTarget(input) {
-  clearTimeout(timer);
-  exchange.gestureInput = input;
-  exchange.drawMs = performance.now() - signalAt;
-  const position = exchange.position;
-
-  target.removeAttribute('hidden');
-  if (!exchange.shiftPending) {
-    exchange.shiftPx = 0;
-    openAim();
-    return;
-  }
-  if (typeof target.animate !== 'function') {
-    exchange.shiftUnavailable = true;
-    openAim();
-    return;
-  }
-  const offset = position[0] < 50 ? shiftDistance : -shiftDistance;
-  const shiftedTarget = centeredTarget + ' translateX(' + offset + 'px)';
-  setState('settling', 'Жди приглашения к касанию');
-  const moving = duel.config.direct ? get('reticle') : target;
-  if (duel.config.direct) moving.hidden = false;
-  const frames = duel.config.direct ?
-    [{transform:shiftedTarget},{transform:centeredTarget}] :
-    [{transform:centeredTarget},{transform:shiftedTarget}];
-  const animation = moving.animate(
-    frames,
-    { duration: shiftDuration, easing: 'ease-out', fill: 'forwards' }
-  );
-  targetMotion = animation;
-  animation.finished.then(() => {
-    if (targetMotion !== animation) return;
-    targetMotion = null;
-    if (!duel.config.direct) target.style.transform = shiftedTarget;
-    get('reticle').hidden = true;
-    animation.cancel();
-    exchange.shiftPx = offset;
-    openAim();
-  }, () => {
-    if (targetMotion !== animation) return;
-    targetMotion = null;
-    exchange.shiftUnavailable = true;
-    openAim();
-  });
-}
-
-function openAim() {
-  get('reticle').hidden = true;
-  shownAt = performance.now();
-  exchange.openMs = shownAt - signalAt;
-  setState('aim', duel.config.direct ? 'Коснись соперника' : 'Коснись отдельной мишени');
-  timer = setTimeout(expireAim, windowMs + 1);
-}
-
-function expireAim() {
-  if (state !== 'aim') return;
-  const remaining = shownAt + windowMs - performance.now();
-  if (remaining >= 0) timer = setTimeout(expireAim, remaining + 1);
-  else completePlayerAttempt(null, 'окно касания истекло');
-}
-
-function completePlayerAttempt(attempt, skip) {
-  clearTimeout(timer);
-  press = null;
-  playerAttempt = attempt;
-  exchange.attempt = attempt;
-  exchange.skip = skip;
-  setState('awaiting-bot', 'Подводим итог обмена');
-  finishExchange();
-}
-
-function finishExchange() {
-  if (state !== 'awaiting-bot' || !botAttempt) return;
-  clearTimeout(botTimer);
-  const outcome = resolveExchange(duel.health, playerAttempt, botAttempt);
-  exchange.after = duel.health = outcome.health;
-  exchange.applied = outcome.applied;
-  exchange.tied = outcome.tied;
-  if (outcome.applied.includes('player')) {
-    for (const layer of markLayers) {
-      const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      dot.setAttribute('cx',playerAttempt.x);
-      dot.setAttribute('cy',playerAttempt.y);
-      dot.setAttribute('r','3.5');
-      layer.append(dot);
-    }
-  }
-  exchange.disarmed = playerAttempt?.zone === 'Пистолет' && outcome.applied.includes('player');
-  target.classList.toggle('disarmed', Boolean(exchange.disarmed));
-  backdropRival.classList.toggle('disarmed', Boolean(exchange.disarmed));
-  duel.winner = outcome.winner;
-  showHealth();
-
-  view.resolved = performance.now();
-  if (outcome.applied.includes('player')) target.classList.add(duel.winner === 'player' ? 'fallen' : 'hit');
-  const title = duel.winner === 'player' ? 'Победа' :
-    duel.winner === 'bot' ? 'Поражение' : outcome.tied ? 'Равное время' : 'Обмен завершён';
-  const credited = (side, attempt) => {
-    if (!attempt) return 'пропуск';
-    if (attempt.zone === 'Промах' || outcome.applied.includes(side)) return attempt.zone;
-    return attempt.zone + (outcome.tied ? ' · равное время' : ' · без зачёта');
-  };
-  result.textContent = 'Игрок · ' + credited('player', playerAttempt) + ' | Бот · ' + credited('bot', botAttempt);
-  if (duel.winner && duels.length === duelLimit) {
-    setState('complete', title, 'Все 24 дуэли завершены. Отчёт готов.');
-    get('holsters').hidden = true;
-    report.hidden = false;
-    prepareReport();
-    return;
-  }
-  setState('done', exchange.disarmed ? 'Пистолет выбит' : !duel.winner && playerAttempt ? credited('player', playerAttempt) : title);
-  action.textContent = duel.winner ? 'Следующая дуэль' : 'Следующий обмен';
-  if (duel.winner && duels.length === 21) action.textContent = 'Дуэли 22–24 · отдельный прицел';
-  action.hidden = !duel.winner;
-  if (!duel.winner) timer = setTimeout(start, 1500);
-}
-
-function beginPress(event) {
-  if (!event.isPrimary || event.button !== 0 || (state !== 'draw' && state !== 'aim')) return;
-  const hand = event.target.closest('[data-holster]')?.dataset.holster;
-  if ((state === 'draw') !== Boolean(hand)) return;
-  press = { hand, id: event.pointerId, x: event.clientX, y: event.clientY };
-  event.currentTarget.setPointerCapture(event.pointerId);
-}
-
-function endPress(event) {
-  if (press?.id !== event.pointerId) return;
-  const hand = press.hand;
-  const dx = event.clientX - press.x;
-  const dy = event.clientY - press.y;
-  const now = performance.now();
-  press = null;
-  if (state === 'draw') {
-    if (now - signalAt > drawWindowMs) expireDraw();
-    else if (dy <= -36 && -dy > Math.abs(dx)) {
-      exchange.hand = hand;
-      document.body.dataset.hand = hand;
-      showTarget(event.pointerType);
-    }
-    else if (event.pointerType === 'mouse') detail.textContent = 'Зажми левую кнопку внутри поля и протяни мышь вверх.';
-  } else if (state === 'aim' && Math.hypot(dx, dy) <= 12) {
-    if (now - shownAt > windowMs) {
-      expireAim();
-      return;
-    }
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(target.getScreenCTM().inverse());
-    const bounds = canvas.getBoundingClientRect();
-    view.tap = { x: (event.clientX-bounds.left)*400/bounds.width, y: (event.clientY-bounds.top)*300/bounds.height };
-    view.playerShot = now;
-    completePlayerAttempt({ x:point.x, y:point.y, zone: classify(point.x, point.y), time: now - signalAt,
-      fromWindow: now - shownAt, input: event.pointerType });
-  }
-}
-for (const surface of [arena, ...document.querySelectorAll('[data-holster]')]) {
-  surface.addEventListener('pointerdown', beginPress);
-
-
-}
-window.addEventListener('pointerup', endPress);
-window.addEventListener('pointercancel', event => { if (press?.id === event.pointerId) press = null; });
-action.addEventListener('click', start);
-
-const labelInput = input => ({ mouse: 'мышь', touch: 'касание', pen: 'перо' })[input] ?? input;
-const numberText = value => Number.isFinite(value) ? value.toFixed(1) : '—';
-const hp = health => health.player + '/' + health.bot;
-const duelResult = item => item.winner === 'player' ? 'победа' : 'поражение';
-
-function prepareReport() {
-  const exchanges = duels.flatMap(item => item.exchanges);
-  const input = [...new Set(exchanges.flatMap(e => [e.gestureInput, e.attempt?.input].filter(Boolean)))];
-  const taps = exchanges.filter(e => e.attempt);
-  const hits = taps.filter(e => e.attempt.zone !== 'Промах');
-  const credited = hits.filter(e => e.applied.includes('player'));
-  const shifted = exchanges.filter(e => Math.abs(e.shiftPx) === shiftDistance);
-  const wins = duels.filter(item => item.winner === 'player').length;
-  const device = get('device').value.trim();
-  const lines = [
-    'GameDev · ' + version + ' · Свободная игра',
-    'Устройство, ориентация и палец: ' + (device || '—') + ' | Ввод: ' + (input.map(labelInput).join(', ') || '—'),
-    'Дуэлей: ' + duels.length + '/' + duelLimit + ' | Побед: ' + wins + ' | Поражений: ' + (duels.length - wins),
-    'Обменов: ' + exchanges.length + ' | Касаний: ' + taps.length + ' | Касаний по зоне: ' + hits.length +
-      ' | Засчитанных попаданий: ' + credited.length + ' | Промахов: ' + (taps.length - hits.length) +
-      ' | Пропусков: ' + (exchanges.length - taps.length),
-    'Медианы по ' + taps.length + ' касаниям: от сигнала ' + numberText(median(taps.map(e => e.attempt.time))) +
-      ' мс, от окна ' + numberText(median(taps.map(e => e.attempt.fromWindow))) + ' мс.',
-    'Бот попал в руку: ' + exchanges.filter(e => e.plannedBot.zone === handZone && e.applied.includes('bot')).length +
-      ' | Сдвиг при появлении цели: ' + shifted.length + ' | Окно: ' + windowMs + ' мс',
-    'Оружие выбито: ' + exchanges.filter(e => e.disarmed).length +
-      ' | Подготовка запасного: +400 мс в следующем обмене.',
-    'Дуэль | Уровень | Режим | Дистанция | Итог | Обмен | Ввод | Цель x/y % | Зона или пропуск | Зачёт игрока | Бот (зона и мс) | Зачёт бота | ' +
-      'Сигнал→свайп мс | Сигнал→окно мс | Сигнал→касание мс | Окно→касание мс | Амплитуда сдвига CSS px | Здоровье до→после | Рука | Точка x/y SVG | Выбил оружие | Бот доставал запасной'
-  ];
-  for (const [index, item] of duels.entries()) {
-    for (const e of item.exchanges) {
-      lines.push([index + 1, item.config.profile.name, modeName(item.config), distanceName(item.config), duelResult(item), e.number, labelInput(e.attempt?.input ?? e.gestureInput) ?? '—',
-        e.position?.join('/') ?? '—', e.attempt?.zone ?? e.skip,
-        e.tied ? 'равное время' : e.applied.includes('player') ? 'да' : 'нет',
-        e.plannedBot.zone + ' ' + e.plannedBot.time, e.applied.includes('bot') ? 'да' : 'нет',
-        numberText(e.drawMs), numberText(e.openMs), numberText(e.attempt?.time), numberText(e.attempt?.fromWindow),
-        e.shiftUnavailable ? 'недоступен' : (e.shiftPx ?? '—'), hp(e.before) + '→' + hp(e.after), e.hand ?? '—',
-        e.attempt ? numberText(e.attempt.x)+'/'+numberText(e.attempt.y) : '—', e.disarmed ? 'да' : 'нет', e.redraw ? 'да' : 'нет'
-      ].join(' | '));
-    }
-  }
-  lines.push('', 'Уровень | Режим | Дистанция | Дуэлей | Побед | Поражений | Выбито');
-  for (const config of [...block,...originalModes]) {
-    const games = duels.filter(d => d.config === config);
-    const won = games.filter(d => d.winner === 'player').length;
-    lines.push([config.profile.name, modeName(config), distanceName(config), games.length, won,
-      games.length - won, games.flatMap(d => d.exchanges).filter(e => e.disarmed).length].join(' | '));
-  }
-  get('report-summary').textContent = '24 из 24 · Побед ' + wins + ' · Поражений ' + (duels.length - wins);
-  reportText.value = lines.join('\n');
-}
-
-get('device').addEventListener('input', prepareReport);
-get('copy-report').addEventListener('click', async () => {
-  prepareReport();
-  try {
-    await navigator.clipboard.writeText(reportText.value);
-    reportStatus.textContent = 'Отчёт скопирован.';
-  } catch {
-    reportText.focus();
-    reportText.select();
-    reportText.setSelectionRange(0, reportText.value.length);
-    reportStatus.textContent = 'Текст выделен. Скопируй его вручную.';
-  }
-});
-
-// The scenery uses a fixed illustration space. The interactive target remains in CSS pixels.
-const canvas = get('street');
-const ctx = canvas.getContext('2d');
-const view = { playerShot: null, resolved: null, tap: null };
-const ink = '#33252e';
+const holsters=[...document.querySelectorAll('.holster')];
+const ctx = document.getElementById("street").getContext("2d");
 function shape(color, points) {
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -553,25 +129,386 @@ function landscape() {
     stroke('#bf8966',1.5,x,y,x+2+i%6,y);
   }
 }
-function renderStreet(now) {
-  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
-  if(w && h) {
-    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
-      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    }
-    ctx.setTransform(canvas.width/400,0,0,canvas.height/300,0,0);
-    landscape();
 
-    if(view.playerShot!==null && now-view.playerShot<250 && view.tap) {
-      const age=(now-view.playerShot)/250;
-      ctx.globalAlpha=1-age;
-      stroke('#fff2a4',3,exchange.hand === 'left' ? 38 : 362,300,view.tap.x,view.tap.y);
-      ctx.strokeStyle='#fff5ba';ctx.lineWidth=2;ctx.beginPath();
-      ctx.arc(view.tap.x,view.tap.y,4+age*15,0,2*Math.PI);ctx.stroke();ctx.globalAlpha=1;
-    }
-  }
-  if (state!=='complete' || now-view.resolved<500) requestAnimationFrame(renderStreet);
+ctx.setTransform(2,0,0,2,0,0);landscape();
+$('panorama').getContext('2d').drawImage($('street'),0,90,800,280,0,0,800,280);
+let audio;
+async function enableAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) throw new Error('AudioContext unavailable');
+  audio ??= new Audio();
+  if (audio.state !== 'running') await audio.resume();
+  if (audio.state !== 'running') throw new Error('AudioContext suspended');
 }
-requestAnimationFrame(renderStreet);
 
+function playTone() {
+  if (audio?.state !== 'running') return false;
+  const tone = audio.createOscillator(), volume = audio.createGain(), now = audio.currentTime;
+  tone.frequency.value = 520;
+  volume.gain.setValueAtTime(.18, now);
+  volume.gain.exponentialRampToValueAtTime(.001, now + .13);
+  tone.connect(volume);
+  volume.connect(audio.destination);
+  tone.start(now);
+  tone.stop(now + .14);
+  return true;
+}
+let game=null, record=null, signalAt=0, frame=0, gesture=null, cursor=null, lastMark=null, sessions=[];
+const key='gamedev.'+VERSION;
+const noteFields=['observed','explanation','fairness','rematchReason'];
+let observations={};
+try{observations=JSON.parse(localStorage.getItem(key+'.notes')||'{}')||{};}catch{}
+for(const field of noteFields){
+ $(field).value=observations[field]||'';
+ $(field).oninput=()=>{
+   observations[field]=$(field).value;
+   try{localStorage.setItem(key+'.notes',JSON.stringify(observations));}catch{}
+   report();
+ };
+}
+try{sessions=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(sessions))sessions=[];}catch{sessions=[];}
+for(const rec of sessions) if(rec.status==='active')rec.status='interrupted';
+function save(){try{localStorage.setItem(key,JSON.stringify(sessions));}catch{/* Current tab still holds the complete report. */}}
+function actor(){return {hp:cfg.hp,hand:null,hat:true,last:-Infinity,wound:{left:false,right:false},guns:{left:{ammo:cfg.capacity,down:false},right:{ammo:cfg.capacity,down:false}},job:null};}
+function fresh(mode,level,distance){return {mode,level,distance,player:actor(),bot:actor(),phase:'waiting',deadline:null,botAt:0,step:0,fast:false,waited:false,clicked:false,reloaded:false,early:false,feedback:'Подожди общего сигнала.',botMessage:'',reason:'',kills:{}};}
+function log(type,t,side=null,data={}){
+ record.events.push({ms:t,type,side,hand:side?game[side].hand:null,...data});
+}
+function say(side,s){game[side==='bot'?'botMessage':'feedback']=s;}
+function spread(a,t){
+ const recoil=cfg.recoilRadiusPx*Math.max(0,1-(t-a.last)/cfg.recoilMs);
+ const wound=a.wound[a.hand]?cfg.woundRadiusPx:0;
+ return {recoil,wound,radius:recoil+wound};
+}
+function classify(point,a){
+ const p=new DOMPoint(a.hand==='left'?-point.x:point.x,point.y);
+ for(const el of zones){
+   const z=el.dataset.zone;
+   if(z===gun&&!a.hand || z==='Шляпа'&&!a.hat)continue;
+   if(el.isPointInFill(p))return z===arm&&!a.hand?'Свободная рука':z;
+ }
+ return miss;
+}
+function cancel(a,side,t,why){if(a.job){log('cancel',t,side,{...a.job,why});a.job=null;}}
+function blocked(t,side,action,why,extra={}){
+ log('blocked',t,side,{action,why,spent:0,...extra});
+ const messages={early:'Рано · дождись сигнала.',holster:'Оружие в кобуре · проведи от неё вверх.',down:'Револьвер выбит · выбери доступное оружие.',busy:'Оружие занято · дождись окончания действия.',cooldown:'Ранний тап · патрон ещё не готов.',empty:'Щелчок · барабан пуст.',over:'Выстрел отменён · время ответа истекло.',full:'Барабан уже полон.',gesture:'Свайп отменён · проведи вверх от кобуры.',tap:'Выстрел отменён · для выстрела нужен тап.',script:'Дождись сценария.'};
+ if(why!=='early'||!game.early)say(side,messages[why]);
+ if(why==='early')game.early=true;
+ return false;
+}
+function available(t,side,action,data={}){
+ if(game.phase==='waiting')return blocked(t,side,action,'early',data);
+ if(game.phase!=='live'||(game.deadline!==null&&t>game.deadline))return blocked(t,side,action,'over',data);
+ return true;
+}
+function draw(side,h,t){
+ if(!available(t,side,'draw'))return false;
+ const a=game[side];
+ if(a.guns[h].down)return blocked(t,side,'draw','down',{requested:h});
+ if(a.hand===h)return false;
+ cancel(a,side,t,'draw');const previous=a.hand;a.hand=h;
+ log(previous?'switch':'draw',t,side,{previous});say(side,'Оружие готово · '+handName[h]+' рука.');return true;
+}
+function job(side,kind,h,t){
+ if(!available(t,side,kind))return false;
+ const a=game[side];
+ if(a.job)return blocked(t,side,kind,'busy');
+ if(kind==='reload'){
+   if(!h)return blocked(t,side,kind,'holster');
+   if(a.guns[h].ammo===cfg.capacity)return blocked(t,side,kind,'full');
+ }else if(!hands.every(k=>a.guns[k].down))return false;
+ a.job={kind,h,end:t+(kind==='reload'?cfg.reloadMs:cfg.pickupMs)};
+ log(kind+'_start',t,side,{weapon:h,ammo:a.guns[h].ammo,end:a.job.end});
+ say(side,kind==='reload'?'Перезарядка…':'Поднимает револьвер…');return true;
+}
+function finishJob(side,t){
+ const a=game[side],j=a.job;if(!j||t<j.end)return;
+ const w=a.guns[j.h],before=w.ammo;
+ if(j.kind==='reload')w.ammo=cfg.capacity;
+ else{w.down=false;a.hand=j.h;}
+ a.job=null;log(j.kind+'_end',j.end,side,{weapon:j.h,before,ammo:w.ammo});
+ say(side,(j.kind==='reload'?'Барабан полон':'Револьвер поднят')+' · '+w.ammo+' патр.');
+ if(side==='player'&&j.kind==='reload'&&game.clicked)game.reloaded=true;
+}
+function knock(side,t){
+ const a=game[side],h=a.hand;if(!h)return;
+ cancel(a,side,t,'disarmed');a.guns[h].down=true;
+ log('disarm',t,side,{weapon:h,ammo:a.guns[h].ammo});a.hand=null;
+ say(side,handName[h]+' · оружие выбито. '+(a.guns[other(h)].down?'Подними один револьвер.':'Свайпни от другой кобуры.'));
+}
+function finish(t,title,reason){
+ if(game.phase==='done')return;
+ game.phase='done';game.title=title;game.reason=reason;
+ for(const side of ['player','bot'])cancel(game[side],side,t,'finish');
+ record.status='completed';record.result={title,reason,playerHP:game.player.hp,botHP:game.bot.hp};log('result',t,null,record.result);save();
+}
+function resolve(t){
+ if(game.deadline===null||t<=game.deadline)return false;
+ const {player,bot,kills}=game, both=!player.hp&&!bot.hp;
+ const cause=s=>kills[s].zone+' · '+kills[s].before+' → 0 HP';
+ const end=game.deadline;
+ finish(end,both?'Ничья':player.hp?'Победа':'Поражение',both?'Оба попадания засчитаны. '+cause('bot')+' / '+cause('player')+' · разница '+Math.abs(kills.bot.ms-kills.player.ms).toFixed(1)+' мс.':(bot.hp?'Соперник попал':'Ты попал')+' · '+cause(bot.hp?'player':'bot')+'.');
+ return true;
+}
+function shoot(side,point,t,intended=null){
+ const attempt={tap:point,intended};
+ if(!available(t,side,'shot',attempt))return false;
+ const a=game[side],enemy=side==='bot'?'player':'bot',b=game[enemy],h=a.hand;
+ const why=a.job?'busy':!h?(hands.some(k=>a.guns[k].down)?'down':'holster'):t<a.last+cfg.readyMs?'cooldown':!a.guns[h].ammo?'empty':null;
+ if(why){
+   if(why==='empty'&&side==='player'){
+     game.clicked=true;
+     if(audio?.state==='running'){
+       const tick=audio.createOscillator(),gain=audio.createGain();
+       tick.type='square';tick.frequency.value=190;gain.gain.value=.045;
+       gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.025);
+       tick.connect(gain);gain.connect(audio.destination);tick.start();tick.stop(audio.currentTime+.03);
+     }
+   }
+   return blocked(t,side,'shot',why,attempt);
+ }
+ if(side==='player'){
+   const beforeInjury=['swap','wound'].includes(game.mode)&&!game.step;
+   const awaitingOtherHand=game.mode==='swap'&&h!=='left'||game.mode==='wound'&&h!=='right';
+   const awaitingDisarm=game.mode==='drop'&&[1,2].includes(game.step);
+   if(beforeInjury||awaitingOtherHand||awaitingDisarm)return blocked(t,side,'shot','script',attempt);
+ }
+ const cone=spread(a,t),scale=(side==='player'?cfg.size[game.distance]:cfg.size.mid)/160;
+ const angle=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*cone.radius/scale;
+ const hit={x:point.x+Math.cos(angle)*r,y:point.y+Math.sin(angle)*r};
+ const before=b.hp,zone=classify(hit,b);
+ const previous=a.last;a.last=t;a.guns[h].ammo--;b.hp=Math.max(0,b.hp-cfg.damage[zone]);
+ log('shot',t,side,{...attempt,hit,zone,spread:cone,spent:1,ammo:a.guns[h].ammo,hpBefore:before,hpAfter:b.hp});
+ game.lastHit=label[side]+' · '+zone+' · '+before+' → '+b.hp+' HP';
+ say(side,game.lastHit);
+ if(zone===gun)knock(enemy,t);
+ if(zone==='Шляпа')b.hat=false;
+ if(zone===arm){b.wound[b.hand]=true;log('wound',t,enemy,{weapon:b.hand});say(enemy,'Ранена '+handName[b.hand]+' рука · можно сменить кобуру.');}
+ if(side==='player')lastMark={hit,t};
+ const range=game.mode!=='free'&&game.mode!=='tie';
+ if(!b.hp&&before){
+   if(range){log('new_dummy',t,enemy);b.hp=cfg.hp;}
+   else{game.kills[enemy]={ms:t,zone,before};game.deadline??=t+cfg.tieMs;}
+ }
+ if(range&&side==='player')practiceShot(t,previous,cone,zone);
+ return true;
+}
+function endTask(t,why){finish(t,'Задание выполнено',why);}
+function practiceShot(t,previous,cone,zone){
+ const g=game;
+ if(g.mode==='recoil'||g.mode==='learn'){
+   if(cone.recoil>0)g.fast=true;
+   else if(g.fast&&Number.isFinite(previous))g.waited=true;
+   if(g.fast&&g.waited&&(g.mode==='recoil'||g.reloaded))
+     endTask(t,g.mode==='learn'?'Оружие извлечено. Ты сравнил темп и восстановил стрельбу после щелчка.':'В журнале есть выстрел с остаточной отдачей и выстрел после её затухания.');
+ }else if((g.mode==='wound'||g.mode==='swap')&&g.step===1&&g.player.hand===(g.mode==='swap'?'left':'right')){
+   endTask(t,'Радиус от ранения '+cone.wound+' px · фактическая зона — '+zone+'.');
+ }else if(g.mode==='empty'&&g.reloaded)endTask(t,'После щелчка барабан перезаряжен и новый тап принят.');
+ else if(g.mode==='drop'){
+   if(!g.step&&zone===gun){g.step=1;draw('bot','left',t);g.botAt=t;}
+   else if(g.step===3)endTask(t,'Выстрел из поднятого револьвера · '+zone+'.');
+ }
+}
+function intended(){
+ if(game.mode==='free')return null;
+ if(game.mode==='tie')return 'Сердце';
+ if(game.mode==='drop'&&game.step===0)return gun;
+ return 'Корпус';
+}
+function planBot(t){
+ const g=game,a=g.bot,p=g.player,profile=cfg.bot[g.level];
+ if(g.deadline!==null&&!p.hp)return;
+ if(a.job){g.botAt=a.job.end;return;}
+ const viable=hands.filter(h=>!a.guns[h].down);
+ const preferred=[...viable].sort((h,k)=>Number(a.guns[k].ammo>0)-Number(a.guns[h].ammo>0)||Number(a.wound[h])-Number(a.wound[k]))[0];
+ if(!preferred){const h=a.guns.left.ammo>a.guns.right.ammo?'left':'right';job('bot','pickup',h,t);}
+ else if(!a.hand||((!a.guns[a.hand].ammo||a.wound[a.hand])&&a.hand!==preferred))draw('bot',preferred,t);
+ else if(!a.guns[a.hand].ammo)job('bot','reload',a.hand,t);
+ else{
+   const targets=[[0,4],[0,-15],[0,-47],[-24,-12],[-39,8],[10,45]];
+   const choice=targets[Math.floor(Math.random()*targets.length)];
+   const angle=Math.random()*2*Math.PI,err=Math.sqrt(Math.random())*profile.error;
+   shoot('bot',{x:(p.hand==='left'?-choice[0]:choice[0])+Math.cos(angle)*err,y:choice[1]+Math.sin(angle)*err},t);
+ }
+ g.botAt=a.job?.end??Math.max(a.last+cfg.readyMs,t+profile.pace*(.75+Math.random()*.5));
+}
+function drillBot(t){
+ const g=game,h=g.player.hand;if(!h)return;
+ if(['wound','swap'].includes(g.mode)&&g.step===0&&h==='right'){
+   shoot('bot',{x:-24,y:-12},t,arm);g.step=1;
+ }else if(g.mode==='drop'&&[1,2].includes(g.step)&&t>=g.bot.last+cfg.recoilMs){
+   if(shoot('bot',{x:h==='left'?39:-39,y:8},t,gun))g.step++;
+ }
+}
+function tick(t){
+ const g=game;if(g.phase!=='live')return;
+ if(resolve(t))return;
+ finishJob('player',t);finishJob('bot',t);
+ if(g.mode==='free'&&t>=g.botAt)planBot(t);
+ else if(g.mode!=='free')drillBot(t);
+}
+function runPair(){
+ const t=now();if(!available(t,'player','pair'))return;
+ const gap=record.gapMs;log('scenario',t,null,{gap});draw('player','right',t);draw('bot','right',t);
+ shoot('player',{x:0,y:-15},t,'Сердце');
+ if(gap>cfg.tieMs)resolve(t+gap);
+ shoot('bot',{x:0,y:-15},t+gap,'Сердце');resolve(t+gap+cfg.tieMs+1);
+ save();render(t+gap+cfg.tieMs+1);
+}
+function help(){
+ const g=game;
+ if(g.phase==='waiting')return 'После сигнала проведи вверх от одной из двух кобур.';
+ if(g.phase==='done')return '';
+ if(g.mode==='tie')return 'Управляемые часы · интервал '+record.gapMs+' мс.';
+ if(g.mode==='wound'||g.mode==='swap')return !g.step?'Свайп вверх от правой кобуры. Соперник попадёт в вооружённую руку.':(g.mode==='swap'?'Достань левый револьвер. ':'Продолжай правой рукой. ')+'Целься в корпус. Сравни радиус ранения.';
+ if(g.mode==='drop')return ['Достань оружие и целься в револьвер соперника (слева на силуэте).','Соперник достаёт запасной револьвер.','Теперь свайпни от второй кобуры.','Подними револьвер кнопкой, дождись готовности и выстрели.'][g.step];
+ if(g.mode==='empty')return g.reloaded?'Сделай выстрел из полного барабана.':g.clicked?'Перезаряди пустой барабан.':'Достань револьвер, выстрели, после готовности тапни ещё раз.';
+ if(!g.player.hand)return 'Проведи вверх от кобуры. Затем тапай прямо по сопернику.';
+ if(g.mode==='learn'||g.mode==='recoil'){
+   if(!g.fast&&g.player.guns[g.player.hand].ammo===0)return 'Перезаряди барабан и снова попробуй быстрый выстрел.';
+   if(!g.fast)return 'Тапни в соперника. Тапни снова, когда патрон готов, а круг разброса ещё виден.';
+   if(!g.waited)return 'Теперь дождись нулевого разброса и снова тапни.';
+   return g.reloaded?'Сделай выстрел после перезарядки.':g.clicked?'Выбери ручную перезарядку.':'Опустоши барабан и попробуй выстрелить ещё раз.';
+ }
+ return 'Точка на груди и голова снимают всё HP. Ранение руки увеличивает разброс.';
+}
+function render(t){
+ const g=game,a=g.player,b=g.bot,cone=spread(a,t),wait=Math.max(0,a.last+cfg.readyMs-t);
+ $('pHP').textContent=$('pBar').value=a.hp;$('bHP').textContent=$('bBar').value=b.hp;
+ $('cue').textContent=g.phase==='waiting'?'Жди сигнала':g.phase==='done'?g.title:t<1250?'Сигнал · действуй!':names[g.mode];
+ target.querySelector('#figure').setAttribute('transform',b.hand==='left'?'scale(-1 1)':'');
+ target.querySelector('[data-zone="Пистолет"]').style.visibility=b.hand?'visible':'hidden';
+ target.querySelector('[data-zone="Шляпа"]').style.visibility=b.hat?'visible':'hidden';
+ $('hatband').style.visibility=b.hat?'visible':'hidden';
+ for(const el of holsters){
+   const h=el.dataset.hand,w=a.guns[h];el.classList.toggle('dropped',w.down);el.classList.toggle('active',a.hand===h);
+   el.lastChild.textContent=handName[h]+' · '+(w.down?'выбит':w.ammo+'/'+cfg.capacity);
+ }
+ $('ready').textContent=a.job?(a.job.kind==='pickup'?'Поднятие':'Перезарядка')+' · '+Math.ceil(Math.max(0,a.job.end-t))+' мс':!a.hand?'В кобурах / на земле':wait?'Патрон · '+Math.ceil(wait)+' мс':a.guns[a.hand].ammo?'Патрон готов':'Барабан пуст';
+ $('readyMeter').value=a.job?1-Math.max(0,a.job.end-t)/(a.job.kind==='reload'?cfg.reloadMs:cfg.pickupMs):!a.hand||!a.guns[a.hand].ammo?0:1-wait/cfg.readyMs;
+ $('spread').textContent='Разброс · '+Math.ceil(cone.radius)+' px';$('spreadMeter').max=cfg.recoilRadiusPx+cfg.woundRadiusPx;$('spreadMeter').value=cone.radius;
+ $('weapons').textContent=(a.hand?'Стреляет '+handName[a.hand]+' рука':'Активной руки нет')+' · отдача '+Math.ceil(cone.recoil)+' + ранение '+cone.wound+' px';
+ $('feedback').textContent=g.feedback;
+ $('botMessage').textContent=g.botMessage&&!g.botMessage.startsWith(label.bot)?'Соперник · '+g.botMessage:g.botMessage;
+ $('lastHit').textContent=[g.feedback,g.botMessage].includes(g.lastHit)?'':(g.lastHit||'');
+ const aim=(g.phase==='live'&&intended()&&g.mode!=='tie')?' Цель задания — '+intended().toLowerCase()+'.':'';
+ $('hint').textContent=help()+aim;
+ const allDown=hands.every(h=>a.guns[h].down);
+ $('pickLeft').hidden=$('pickRight').hidden=!allDown;$('reload').hidden=allDown||g.mode==='tie';
+ $('pair').hidden=g.mode!=='tie';$('controls').hidden=g.phase==='done';
+ $('ending').hidden=g.phase!=='done';
+ if(g.phase==='done'){
+   $('title').textContent=g.title;$('reason').textContent=g.reason;
+   $('again').textContent=g.mode==='free'?'Реванш':'Повторить задание';
+ }
+ const unit=cfg.size[g.distance]/160;
+ function place(el,p){el.style.left='calc(50% + '+p.x*unit+'px)';el.style.top='calc(53% + '+p.y*unit+'px)';}
+ ring.hidden=!a.hand||!cone.radius||g.phase!=='live';
+ if(!ring.hidden){place(ring,cursor||{x:0,y:0});ring.style.width=ring.style.height=cone.radius*2+'px';}
+ impact.hidden=!lastMark||t-lastMark.t>800;
+ if(!impact.hidden)place(impact,lastMark.hit);
+}
+function now(){return performance.now()-signalAt;}
+function signal(){
+ signalAt=performance.now();game.phase='live';record.signal=true;
+ // Replace provisional pre-cue offsets with offsets from the displayed cue.
+ for(const e of record.events)e.ms=e.ms+record.plannedCue-signalAt;
+ delete record.plannedCue;
+ log('signal',0);playTone();game.feedback='Сигнал · свайп вверх от кобуры.';
+ if(game.mode!=='free'&&game.mode!=='tie')draw('bot','right',0);
+ game.botAt=cfg.bot[game.level].reaction;
+}
+function loop(){
+ if(!game)return;
+ if(game.phase==='waiting'&&now()>=0)signal();
+ const t=now();tick(t);render(t);
+ if(game.phase!=='done')frame=requestAnimationFrame(loop);
+}
+function start(mode,level=$('level').value,distance=mode==='free'?$('distance').value:'mid'){
+ clearRun();game=fresh(mode,level,distance);signalAt=performance.now()+cfg.signalDelayMs;
+ record={number:sessions.length+1,mode,level,distance,size:cfg.size[distance],status:'active',signal:false,plannedCue:signalAt,inputs:[],events:[]};
+ if(mode==='tie')record.gapMs=Number($('gap').value);
+ if(mode==='empty')for(const h of hands)game.player.guns[h].ammo=cfg.drillAmmo;
+ sessions.push(record);log('start',now(),null,{playerAmmo:hands.map(h=>game.player.guns[h].ammo)});save();
+ enableAudio().catch(()=>{});
+ $('menu').hidden=true;$('game').hidden=false;$('exit').hidden=false;$('export').open=false;
+ target.style.width=target.style.height=cfg.size[distance]+'px';window.scrollTo(0,0);loop();
+}
+function clearRun(){cancelAnimationFrame(frame);gesture=null;cursor=null;lastMark=null;}
+function endRun(reason){
+ if(!game)return;
+ if(record.status==='active'){
+   const t=now();for(const s of ['player','bot'])cancel(game[s],s,t,reason);
+   log('interrupted',t,null,{reason});record.status='interrupted';
+ }
+ delete record.plannedCue;save();clearRun();game=null;
+ $('menu').hidden=false;$('game').hidden=true;$('exit').hidden=true;report();
+}
+function mapPoint(e){
+ const svgPoint=target.createSVGPoint();svgPoint.x=e.clientX;svgPoint.y=e.clientY;
+ const local=svgPoint.matrixTransform(target.getScreenCTM().inverse());return {x:local.x,y:local.y};
+}
+function inputType(type){if(!record.inputs.includes(type))record.inputs.push(type);}
+arena.addEventListener('pointerdown',e=>{
+ if(!game||game.phase==='done'||gesture||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();inputType(e.pointerType);
+ const h=e.target.closest('[data-hand]')?.dataset.hand;
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,h,early:game.phase==='waiting'};
+ arena.setPointerCapture(e.pointerId);
+ if(h)return;
+ const t=now();cursor=mapPoint(e);tick(t);
+ if(game.mode==='tie'&&game.phase==='live')blocked(t,'player','shot','script',{tap:cursor,intended:intended()});
+ else shoot('player',cursor,t,intended());
+ tick(t);render(t);save();
+});
+arena.addEventListener('pointermove',e=>{
+ if(!game)return;
+ if(!gesture?.h&&(gesture||e.pointerType==='mouse'))cursor=mapPoint(e);
+});
+arena.addEventListener('pointercancel',e=>{
+ if(gesture?.id!==e.pointerId)return;
+ if(game&&gesture.h){log('pointer_cancel',now(),'player',{action:'draw',spent:0});say('player','Свайп отменён.');}
+ gesture=null;
+});
+arena.addEventListener('pointerup',e=>{
+ if(gesture?.id!==e.pointerId||!game)return;
+ const press=gesture;gesture=null;if(!press.h)return;
+ const t=now(),detail={requested:press.h};tick(t);
+ if(press.early||game.phase==='waiting')blocked(t,'player','draw','early',detail);
+ else if(game.mode==='tie')blocked(t,'player','draw','script',detail);
+ else{
+   const dy=press.y-e.clientY;
+   if(dy>=cfg.swipePx&&dy>=Math.abs(e.clientX-press.x))draw('player',press.h,t);
+   else blocked(t,'player','draw','gesture',detail);
+ }
+ tick(t);render(t);save();
+});
+function actionButton(id,fn){
+ $(id).addEventListener('pointerdown',e=>{if(record)inputType(e.pointerType);});
+ $(id).onclick=()=>{if(!game||game.phase==='done')return;const t=now();tick(t);fn(t);render(t);save();};
+}
+actionButton('reload',t=>job('player','reload',game.player.hand,t));
+for(const h of hands)actionButton(h==='left'?'pickLeft':'pickRight',t=>job('player','pickup',h,t));
+actionButton('pair',runPair);
+$('start').onclick=()=>start('free');$('learn').onclick=()=>start('learn');$('run').onclick=()=>start($('task').value);
+$('exit').onclick=$('back').onclick=()=>endRun('menu');
+$('again').onclick=()=>{
+ const {mode,level,distance}=game;
+ if(mode==='free')log('voluntary_rematch',now(),'player');
+ endRun('restart');start(mode,level,distance);
+};
+function report(){
+ const counts={completed:0,interrupted:0,active:0};
+ for(const r of sessions)counts[r.status]++;
+ $('summary').textContent='Завершено '+counts.completed+' · прервано '+counts.interrupted+' · в работе '+counts.active;
+ $('output').value=JSON.stringify({version:VERSION,schema:1,parameters:cfg,counts,sessions,observations},(k,v)=>k==='plannedCue'?undefined:v);
+}
+$('export').ontoggle=()=>{if($('export').open)report();};
+$('copy').onclick=async()=>{
+ report();try{await navigator.clipboard.writeText($('output').value);$('copyStatus').textContent='Отчёт скопирован.';}
+ catch{const el=$('output');el.focus();el.select();el.setSelectionRange(0,el.value.length);$('copyStatus').textContent='Текст выделен. Скопируй его вручную.';}
+};
+window.addEventListener('pagehide',()=>endRun('pagehide'));report();
 </script></body></html>
+
