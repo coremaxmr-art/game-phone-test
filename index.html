@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>Свободная дуэль R4 · GameDev</title>
+<meta name="color-scheme" content="dark"><title>Дуэль с полётом пули · GameDev</title>
 <style>
 :root{--paper:#f6e8d2;--muted:#c6b39e;--gold:#fbc783;--panel:#30272b;--line:#57474a;--green:#a4d3ac;color-scheme:dark;font:16px/1.4 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;color:var(--paper);background:#211c21}main{width:min(100%,650px);margin:auto;padding:12px max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom))}
@@ -65,9 +65,9 @@ html.in-duel,html.in-duel body{overflow:hidden;overscroll-behavior:none}
 #game.frozen *,#game.frozen #arena::after{animation-play-state:paused!important}
 @media(max-height:480px){#hint{top:calc(var(--top) + 66px);max-width:60%}#game.tutorial #cue{top:calc(var(--top) + 34px)}#feedback{bottom:calc(var(--bottom) + 48px);max-width:55%}#indicators{bottom:var(--bottom);width:35%}#controls{left:var(--left);bottom:calc(var(--bottom) + 74px);transform:none;max-width:42%}#game:not(.tutorial) #hint{max-width:50%;font-size:.72rem}}
 </style></head><body><main>
-<header class="header"><h1>Свободная дуэль R4</h1></header>
+<header class="header"><h1>Дуэль с полётом пули</h1></header>
 <section id="menu" class="card"><canvas id="panorama" width="800" height="280" aria-hidden="true" style="width:100%;display:block;border-radius:8px;margin-bottom:12px"></canvas><h2>Условия дуэли</h2><div class="fields">
-<label>Дистанция<select id="distance"><option value="near">Ближняя</option><option value="mid" selected>Средняя</option><option value="far">Дальняя</option></select></label>
+<label>Дистанция<select id="distance"><option value="near">Ближняя · 8 м</option><option value="mid" selected>Средняя · 10 м</option><option value="far">Дальняя · 13⅓ м</option></select></label>
 <label>Соперник<select id="level"><option value="novice">Новичок</option><option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="advanced">Продвинутый</option><option value="hard">Сложный</option></select></label>
 <label class="soundChoice"><input type="checkbox" id="soundOn" checked> Звук дуэли</label></div>
 <button id="start" class="primary wide">Начать дуэль</button><button id="learn" class="wide" style="margin-top:7px">Пройти обучение · средняя дистанция</button>
@@ -126,8 +126,9 @@ html.in-duel,html.in-duel body{overflow:hidden;overscroll-behavior:none}
 <textarea id="output" readonly aria-label="Общий отчёт"></textarea></details>
 <details><summary>Параметры QA</summary><pre id="params"></pre></details></main><script>
 'use strict';
-const VERSION='GD-01-FREEFIRE-IPHONE-QA-04';
+const VERSION='duel-projectile-flight';
 const cfg={
+  distanceM:{near:8,mid:10,far:40/3}, projectileSpeed:200,
   size:{near:160,mid:128,far:96}, capacity:6, readyMs:250, recoilMs:500, reloadMs:1500, pickupMs:900, tieMs:50,
   recoilRadiusPx:24, woundRadiusPx:12, signalDelayMs:850, swipePx:24, hp:100,
   damage:{'Сердце':100,'Голова':100,'Голова · центр':100,'Голова · край':50,'Корпус':40,'Рука с пистолетом':25,'Свободная рука':15,'Нога':15,'Шляпа':0,'Пистолет':0,'Промах':0},
@@ -141,7 +142,7 @@ const cfg={
 };
 const $=id=>document.getElementById(id);
 const hands=['left','right'], handName={left:'левая',right:'правая'}, other=h=>h==='left'?'right':'left';
-const names={free:'Свободная дуэль',learn:'Обучение',recoil:'Быстрый и выжданный',wound:'Ранение · та же рука',swap:'Ранение · другая кобура',empty:'Пустой барабан',drop:'Выбивание и поднятие',tie:'Почти одновременно'};
+const names={free:'Свободная дуэль',learn:'Обучение',recoil:'Быстрый и выжданный',wound:'Ранение · та же рука',swap:'Ранение · другая кобура',empty:'Пустой барабан',drop:'Выбивание и поднятие',tie:'Контроль R4 · окно 50 мс'};
 const briefs={recoil:'Сделай выстрел, следующий — с остаточной отдачей. Затем дождись полного восстановления и выстрели ещё раз.',
  wound:'Достань правый револьвер. После заданного ранения выстрели правой рукой в корпус.',
  swap:'Достань правый револьвер. После того же ранения достань левый и выстрели в корпус.',
@@ -336,14 +337,14 @@ try{sessions=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(sessi
 for(const rec of sessions) if(rec.status==='active')rec.status='interrupted';
 function save(){try{localStorage.setItem(key,JSON.stringify(sessions));}catch{/* Current tab still holds the complete report. */}}
 function actor(){return {hp:cfg.hp,hand:null,hat:true,last:-Infinity,wound:{left:false,right:false},guns:{left:{ammo:cfg.capacity,down:false,shots:0},right:{ammo:cfg.capacity,down:false,shots:0}},job:null};}
-function fresh(mode,level,distance){return {mode,level,distance,player:actor(),bot:actor(),phase:'waiting',deadline:null,botAt:0,step:0,fast:false,waited:false,clicked:false,reloaded:false,early:false,feedback:'Подожди общего сигнала.',botMessage:'',reason:'',kills:{}};}
+function fresh(mode,level,distance){return {mode,level,distance,player:actor(),bot:actor(),phase:'waiting',deadline:null,botAt:0,step:0,fast:false,waited:false,clicked:false,reloaded:false,early:false,feedback:'Подожди общего сигнала.',botMessage:'',reason:'',kills:{},flights:[],nextShotId:1};}
 function log(type,t,side=null,data={}){
  record.events.push({ms:t,type,side,hand:side?game[side].hand:null,...data});
 }
 function say(side,s){game[side==='bot'?'botMessage':'feedback']=s;}
-function spread(a,t){
+function spread(a,t,hand=a.hand){
  const recoil=cfg.recoilRadiusPx*Math.max(0,1-(t-a.last)/cfg.recoilMs);
- const wound=a.wound[a.hand]?cfg.woundRadiusPx:0;
+ const wound=a.wound[hand]?cfg.woundRadiusPx:0;
  return {recoil,wound,radius:recoil+wound};
 }
 function classify(point,a){
@@ -371,13 +372,14 @@ function classify(point,a){
 function cancel(a,side,t,why){if(a.job){log('cancel',t,side,{...a.job,why});a.job=null;}}
 function blocked(t,side,action,why,extra={}){
  log('blocked',t,side,{action,why,spent:0,...extra});
- const messages={early:'Рано · дождись сигнала.',holster:'Оружие в кобуре · проведи от неё вверх.',down:'Револьвер выбит · выбери доступное оружие.',busy:'Оружие занято · дождись окончания действия.',cooldown:'Ранний тап · патрон ещё не готов.',recovery:'Дождись полного восстановления прицела.',empty:'Щелчок · барабан пуст.',over:'Выстрел отменён · время ответа истекло.',full:'Барабан уже полон.',gesture:'Свайп отменён · проведи вверх от кобуры.',tap:'Выстрел отменён · для выстрела нужен тап.',script:'Дождись сценария.'};
+ const messages={early:'Рано · дождись сигнала.',holster:'Оружие в кобуре · проведи от неё вверх.',down:'Револьвер выбит · выбери доступное оружие.',busy:'Оружие занято · дождись окончания действия.',cooldown:'Ранний тап · патрон ещё не готов.',recovery:'Дождись полного восстановления прицела.',empty:'Щелчок · барабан пуст.',over:'Время действия истекло.',incapacitated:'Действия прекращены · 0 HP.',full:'Барабан уже полон.',gesture:'Свайп отменён · проведи вверх от кобуры.',tap:'Выстрел отменён · для выстрела нужен тап.',script:'Дождись сценария.'};
  if(why!=='early'||!game.early)say(side,messages[why]);
  if(why==='early')game.early=true;
  return false;
 }
 function available(t,side,action,data={}){
  if(game.phase==='waiting')return blocked(t,side,action,'early',data);
+ if(game.mode==='free'&&!game[side].hp)return blocked(t,side,action,'incapacitated',data);
  if(game.phase!=='live'||(game.deadline!==null&&t>game.deadline))return blocked(t,side,action,'over',data);
  return true;
 }
@@ -401,7 +403,7 @@ function job(side,kind,h,t){
  if(a.job)return blocked(t,side,kind,'busy');
  if(side==='player'&&game.mode==='learn'&&kind==='reload'&&game.lesson!=='reload'&&!(game.lesson==='aim'&&a.guns[h]?.ammo===0))return blocked(t,side,kind,'script');
  if(kind==='reload'){
-   if(!h)return blocked(t,side,kind,'holster');
+   if(!h||a.hand!==h)return blocked(t,side,kind,'holster');
    if(a.guns[h].ammo===cfg.capacity)return blocked(t,side,kind,'full');
  }else if(!hands.every(k=>a.guns[k].down))return false;
  a.job={kind,h,end:t+(kind==='reload'?cfg.reloadMs:cfg.pickupMs)};
@@ -428,6 +430,7 @@ function finishJob(side,t){
 }
 function knock(side,t){
  const a=game[side],h=a.hand;if(!h)return;
+ if(game.mode==='free')a.justDisarmed={at:t,hand:h,busy:Boolean(a.job)};
  cancel(a,side,t,'disarmed');a.guns[h].down=true;
  log('disarm',t,side,{weapon:h,ammo:a.guns[h].ammo});a.hand=null;
  say(side,handName[h]+' · оружие выбито. '+(a.guns[other(h)].down?'Подними один револьвер.':'Свайпни от другой кобуры.'));
@@ -440,8 +443,7 @@ function finish(t,title,reason){
  if(game.mode==='free'){
    const outcome=freeOutcome(record);record.result.heart=outcome;
    const firstDamage=record.events.find(e=>e.type==='shot'&&e.hpAfter<e.hpBefore);
-   const answeredAfterFirstDamage=record.events.slice(record.events.indexOf(firstDamage)+1)
-     .some(e=>e.type==='shot'&&e.side!==firstDamage?.side);
+   const answeredAfterFirstDamage=firstDamage&&record.events.some(e=>e.type==='fire'&&e.side!==firstDamage.side&&e.ms>=firstDamage.ms);
    if(outcome)record.result.balance={...outcome,firstDamageLethal:firstDamage.hpAfter===0,firstDamageMs:firstDamage.ms,answeredAfterFirstDamage,finishMs:t};
  }
  log('result',t,null,record.result);save();
@@ -452,7 +454,7 @@ function finish(t,title,reason){
  if(game.mode==='free'||game.mode==='tie')beginReplay();
 }
 const actionNames={draw:'Оружие извлечено',switch:'Смена руки',reload_start:'Перезарядка',reload_end:'Барабан полон',pickup_start:'Поднятие',pickup_end:'Оружие поднято'};
-const rejectionNames={cooldown:'Ранний тап · патрон ещё не готов',empty:'Щелчок · барабан пуст',busy:'Оружие занято',down:'Оружие выбито',holster:'Оружие в кобуре',early:'До сигнала',over:'Время ответа истекло',gesture:'Свайп отменён',script:'Действие задания',full:'Барабан полон'};
+const rejectionNames={cooldown:'Ранний тап · патрон ещё не готов',empty:'Щелчок · барабан пуст',busy:'Оружие занято',down:'Оружие выбито',holster:'Оружие в кобуре',early:'До сигнала',over:'Время действия истекло',incapacitated:'Действия прекращены · 0 HP',gesture:'Свайп отменён',script:'Действие задания',full:'Барабан полон'};
 function describe(e){
  const detail=e.type==='shot'?e.zone+(e.zone===miss?'':' · '+e.hpBefore+' → '+e.hpAfter+' HP'):
    e.type==='blocked'?(rejectionNames[e.why]||e.why):actionNames[e.type];
@@ -497,19 +499,26 @@ function closeReplay(skipped){
 }
 $('skip').onclick=()=>closeReplay(true);
 function resolve(t){
- if(game.deadline===null||t<=game.deadline)return false;
+ const free=game.mode==='free';
+ if(free){
+   if(!Object.keys(game.kills).length||game.flights.length)return false;
+ }else if(game.deadline===null||t<=game.deadline)return false;
  const {player,bot,kills}=game, both=!player.hp&&!bot.hp;
  const cause=s=>kills[s].zone+' · '+kills[s].before+' → 0 HP';
- const end=game.deadline;
+ const end=free?t:game.deadline;
  finish(end,both?'Ничья':player.hp?'Победа':'Поражение',both?'Оба попадания засчитаны. '+cause('bot')+' / '+cause('player')+' · разница '+Math.abs(kills.bot.ms-kills.player.ms).toFixed(1)+' мс.':(bot.hp?'Соперник попал':'Ты попал')+' · '+cause(bot.hp?'player':'bot')+'.');
  return true;
+}
+function coincidentDisarm(actor,t){
+ // A nonlethal disarm at the firing time preserves the prior weapon state for that shot.
+ return !actor.hand&&actor.justDisarmed?.at===t?actor.justDisarmed:null;
 }
 function shoot(side,point,t,intended=null){
  const recipient=side==='bot'?game.player:game.bot;
  const attempt={tap:point,intended,targetHand:recipient.hand,targetHat:recipient.hat};
  if(!available(t,side,'shot',attempt))return false;
- const a=game[side],enemy=side==='bot'?'player':'bot',b=game[enemy],h=a.hand;
- const why=a.job?'busy':!h?(hands.some(k=>a.guns[k].down)?'down':'holster'):t<a.last+cfg.readyMs?'cooldown':!a.guns[h].ammo?'empty':null;
+ const a=game[side],disarm=coincidentDisarm(a,t),h=a.hand??disarm?.hand;
+ const why=a.job||disarm?.busy?'busy':!h?(hands.some(k=>a.guns[k].down)?'down':'holster'):t<a.last+cfg.readyMs?'cooldown':!a.guns[h].ammo?'empty':null;
  if(why){
    if(why==='empty'&&side==='player'){
      game.clicked=true;
@@ -530,13 +539,29 @@ function shoot(side,point,t,intended=null){
    const awaitingDisarm=game.mode==='drop'&&[1,2].includes(game.step);
    if(beforeInjury||awaitingOtherHand||awaitingDisarm)return blocked(t,side,'shot','script',attempt);
  }
- const cone=spread(a,t),scale=(side==='player'?cfg.size[game.distance]:cfg.size.mid)/160;
+ const cone=spread(a,t,h),scale=(side==='player'?cfg.size[game.distance]:cfg.size.mid)/160;
  const angle=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*cone.radius/scale;
  const hit={x:point.x+Math.cos(angle)*r,y:point.y+Math.sin(angle)*r};
- const before=b.hp,zone=classify(hit,b);
- const previous=a.last;a.last=t;a.guns[h].ammo--;a.guns[h].shots++;b.hp=Math.max(0,b.hp-cfg.damage[zone]);
- log('shot',t,side,{...attempt,hit,zone,damage:cfg.damage[zone],spread:cone,spent:1,ammo:a.guns[h].ammo,hpBefore:before,hpAfter:b.hp});
+ const previous=a.last,w=a.guns[h];
+ a.last=t;w.ammo--;w.shots++;
  sound(120,48,.045,'sawtooth',.045);
+ const shot={side,hand:h,attempt,hit,cone,previous,ammo:w.ammo,firedAt:t};
+ if(game.mode==='free'){
+   const distanceM=cfg.distanceM[game.distance];
+   shot.at=t+1000*distanceM/cfg.projectileSpeed;
+   shot.shotId=game.nextShotId++;
+   game.flights.push(shot);
+   log('fire',t,side,{shotId:shot.shotId,hand:h,tap:point,spent:1,ammo:w.ammo,distanceM,impactAt:shot.at});
+   say(side,'Выстрел · пуля в полёте.');
+ }else applyImpact(shot,t);
+ return true;
+}
+function applyImpact(shot,t){
+ const {side,hand,attempt,hit,cone,previous,ammo,firedAt,shotId}=shot;
+ const enemy=side==='bot'?'player':'bot',b=game[enemy];
+ const before=b.hp,zone=classify(hit,b);
+ b.hp=Math.max(0,b.hp-cfg.damage[zone]);
+ log('shot',t,side,{...attempt,targetHand:b.hand,targetHat:b.hat,hand,hit,zone,damage:cfg.damage[zone],spread:cone,spent:shotId===undefined?1:0,ammo,hpBefore:before,hpAfter:b.hp,firedAt,shotId});
  if(side==='player'&&zone!==miss)sound(690,960,.09,'sine',.105);
  if(side==='bot'&&before>b.hp){
    damageFeedback(zone,before,b.hp,hit);sound(250,90,.15,'triangle',.18);
@@ -555,10 +580,13 @@ function shoot(side,point,t,intended=null){
  const range=game.mode!=='free'&&game.mode!=='tie';
  if(!b.hp&&before){
    if(range){log('new_dummy',t,enemy);b.hp=cfg.hp;}
-   else{game.kills[enemy]={ms:t,zone,before};game.deadline??=t+cfg.tieMs;}
+   else{
+     game.kills[enemy]={ms:t,zone,before};
+     if(game.mode==='free')cancel(b,enemy,t,'incapacitated');
+     else game.deadline??=t+cfg.tieMs;
+   }
  }
  if(range&&side==='player')practiceShot(t,previous,cone,zone,hit);
- return true;
 }
 function endTask(t,why){finish(t,'Задание выполнено',why);}
 function practiceShot(t,previous,cone,zone,hit){
@@ -592,13 +620,14 @@ function intended(){
 }
 function planBot(t){
  const g=game,a=g.bot,p=g.player,profile=cfg.bot[g.level];
- if(g.deadline!==null&&!p.hp)return;
+ if(!a.hp)return;
  if(a.job){g.botAt=a.job.end;return;}
- const viable=hands.filter(h=>!a.guns[h].down);
+ const held=a.hand??coincidentDisarm(a,t)?.hand;
+ const viable=hands.filter(h=>!a.guns[h].down||h===held);
  const preferred=[...viable].sort((h,k)=>Number(a.guns[k].ammo>0)-Number(a.guns[h].ammo>0)||Number(a.wound[h])-Number(a.wound[k]))[0];
  if(!preferred){const h=a.guns.left.ammo>a.guns.right.ammo?'left':'right';job('bot','pickup',h,t);}
- else if(!a.hand||((!a.guns[a.hand].ammo||a.wound[a.hand])&&a.hand!==preferred))draw('bot',preferred,t);
- else if(!a.guns[a.hand].ammo)job('bot','reload',a.hand,t);
+ else if(!held||((!a.guns[held].ammo||a.wound[held])&&held!==preferred))draw('bot',preferred,t);
+ else if(!a.guns[held].ammo)job('bot','reload',held,t);
  else{
    const targets=[[0,4],[0,-15],[0,-47],[-24,-12],[-39,8],[10,45]];
    const pool=profile.targets||targets;
@@ -625,14 +654,27 @@ function drillBot(t){
    if(shoot('bot',{x:h==='left'?39:-39,y:8},t,gun))g.step++;
  }
 }
+function tickFreeFight(t){
+ const g=game;
+ while(g.phase==='live'){
+   const botAction=g.bot.hp?g.botAt:Infinity;
+   const next=Math.min(g.flights[0]?.at??Infinity,g.player.job?.end??Infinity,g.bot.job?.end??Infinity,botAction);
+   if(next>t)return;
+   // All projectiles already in flight resolve before a new action at this time.
+   while(g.flights[0]?.at===next)applyImpact(g.flights.shift(),next);
+   if(resolve(next))return;
+   finishJob('player',next);finishJob('bot',next);
+   if(next===botAction&&g.bot.hp)planBot(next);
+ }
+}
 function tick(t){
  const g=game;if(g.phase!=='live')return;
+ if(g.mode==='free'){tickFreeFight(t);return;}
  if(g.mode==='headAim'&&t>g.aimDeadline){finishHeadTrial(t,null,null);return;}
  if(g.mode==='aim'&&t>g.aimDeadline){finishAimAttempt(t,null);return;}
  if(resolve(t))return;
  finishJob('player',t);finishJob('bot',t);
- if(g.mode==='free'&&t>=g.botAt)planBot(t);
- else if(g.mode!=='free')drillBot(t);
+ drillBot(t);
 }
 function runPair(){
  const t=now();if(!available(t,'player','pair'))return;
@@ -699,7 +741,7 @@ function help(){
 function render(t){
  const g=game,a=g.player,b=g.bot,cone=spread(a,t),wait=Math.max(0,a.last+cfg.readyMs-t);
  $('pHP').textContent=$('pBar').value=a.hp;$('bHP').textContent=$('bBar').value=b.hp;
- $('cue').textContent=g.phase==='waiting'?'Жди сигнала':g.phase==='done'?g.title:t<1250?'Сигнал · действуй!':names[g.mode];
+ $('cue').textContent=g.phase==='waiting'?'Жди сигнала':g.phase==='done'?g.title:!a.hp||!b.hp?'Ждём попадания или промаха':t<1250?'Сигнал · действуй!':names[g.mode];
  target.querySelector('#figure').setAttribute('transform',b.hand==='left'?'scale(-1 1)':'');
  target.querySelector('[data-zone="Пистолет"]').style.visibility=b.hand?'visible':'hidden';
  target.querySelector('[data-zone="Шляпа"]').style.visibility=b.hat?'visible':'hidden';
@@ -720,7 +762,7 @@ function render(t){
  const aim=(g.phase==='live'&&intended()&&g.mode!=='tie'&&g.mode!=='headAim')?' Цель задания — '+intended().toLowerCase()+'.':'';
  $('hint').hidden=false;
  if(g.mode!=='learn')$('hint').textContent=help()+aim;
- $('heldGun').toggleAttribute('hidden',!a.hand||g.phase!=='live');
+ $('heldGun').toggleAttribute('hidden',!a.hand||!a.hp||g.phase!=='live');
  $('heldGun').classList.toggle('left',a.hand==='left');
  $('heldGun').style.setProperty('--kick',cone.recoil/cfg.recoilRadiusPx);
  const allDown=hands.every(h=>a.guns[h].down);
@@ -787,6 +829,10 @@ function start(mode,level=$('level').value,distance=mode==='free'?$('distance').
  $('conditions').textContent=optionLabel('level',level)+' · '+optionLabel('distance',distance)+' дистанция · сердце '+variant+' · Голова '+headVariant;
  record={number:sessions.length+1,mode,level,distance,variant,heartVariant:variant,headVariant,comparison:comparisonStep,size:cfg.size[distance],status:'active',signal:false,plannedCue:signalAt,inputs:[],events:[]};
  record.sound=$('soundOn').checked;
+ if(mode==='free'){
+   record.distanceM=cfg.distanceM[distance];
+   record.projectileSpeed=cfg.projectileSpeed;
+ }
  $('game').classList.toggle('plain',mode==='free'&&!comparisonStep||mode==='learn');
  $('game').classList.toggle('tutorial',mode==='learn');
  $('finalPlayer').textContent=$('finalBot').textContent='';
@@ -852,6 +898,7 @@ arena.addEventListener('pointerup',e=>{
  const press=gesture;gesture=null;if(!press.h)return;
  const t=now(),detail={requested:press.h};tick(t);
  if(game.phase==='done')return;
+ if(game.phase==='live'&&!game.player.hp){blocked(t,'player','draw','incapacitated',detail);return;}
  if(press.early||game.phase==='waiting')blocked(t,'player','draw','early',detail);
  else if(game.mode==='tie')blocked(t,'player','draw','script',detail);
  else{
@@ -959,7 +1006,7 @@ function freeOutcome(r){
  const opponent=shots.filter(e=>e.side!==lethal.side);
  return {firstHitHeart:first===lethal&&lethal.zone==='Сердце',decisiveSide:lethal.side,zone:lethal.zone,
    firstShotHeart:shots[0]===lethal&&lethal.zone==='Сердце',opponentFired:opponent.length>0,
-   replyInWindow:opponent.some(e=>shots.indexOf(e)>shots.indexOf(lethal)&&e.ms<=lethal.ms+cfg.tieMs)};
+   opponentInFlight:opponent.some(e=>e.firedAt<lethal.ms&&e.ms>=lethal.ms)};
 }
 function balanceSummary(){
  const groups=new Map();
@@ -967,11 +1014,11 @@ function balanceSummary(){
    if(r.mode!=='free'||r.status!=='completed'||r.comparison)continue;
    const key=[r.level,r.distance,r.variant,r.headVariant].join('/');
    if(!groups.has(key))groups.set(key,{level:r.level,distance:r.distance,heartVariant:r.variant,headVariant:r.headVariant,
-     completed:0,firstDamageLethal:0,answeredAfterFirstDamage:0,opponentFired:0,repliedInWindow:0,decisiveZones:{}});
+     completed:0,firstDamageLethal:0,answeredAfterFirstDamage:0,opponentFired:0,opponentInFlight:0,decisiveZones:{}});
    const group=groups.get(key),out=r.result.balance;
    group.completed++;group.firstDamageLethal+=Number(out.firstDamageLethal);
    group.answeredAfterFirstDamage+=Number(out.answeredAfterFirstDamage);
-   group.opponentFired+=Number(out.opponentFired);group.repliedInWindow+=Number(out.replyInWindow);
+   group.opponentFired+=Number(out.opponentFired);group.opponentInFlight+=Number(out.opponentInFlight);
    group.decisiveZones[out.zone]=(group.decisiveZones[out.zone]||0)+1;
  }
  return [...groups.values()];
@@ -983,7 +1030,7 @@ function heartSummary(){
    const key=[r.comparison?.id||0,r.level,r.distance,r.variant,r.headVariant].join('/');
    if(!groups.has(key))groups.set(key,{comparisonId:r.comparison?.id||null,order:r.comparison?.order||null,
      level:r.level,distance:r.distance,variant:r.variant,headVariant:r.headVariant,aim:{heart:0,neighbor:0,miss:0,skip:0},
-     free:{completed:0,firstHitHeart:0,byPlayer:0,opponentFired:0,replyInWindow:0}});
+     free:{completed:0,firstHitHeart:0,byPlayer:0,opponentFired:0,opponentInFlight:0}});
    const group=groups.get(key);
    if(r.mode==='aim')for(const e of r.events){if(e.type==='aim_trial')group.aim[e.category]++;}
    if(r.mode==='free'&&r.status==='completed'){
@@ -992,7 +1039,7 @@ function heartSummary(){
        group.free.firstHitHeart++;
        if(r.result.heart.decisiveSide==='player')group.free.byPlayer++;
        if(r.result.heart.opponentFired)group.free.opponentFired++;
-       if(r.result.heart.replyInWindow)group.free.replyInWindow++;
+       if(r.result.heart.opponentInFlight)group.free.opponentInFlight++;
      }
    }
  }
@@ -1005,8 +1052,8 @@ function newHeadGroup(r){
    heartVariant:r.heartVariant,headVariant:r.headVariant,runs:{active:0,completed:0,interrupted:0},
    aim:{[headCenter]:trialCounts(),[headEdge]:trialCounts()},
    free:{completed:0,firstHeadLethal:0,firstHitHeadLethal:0,
-     fullHPHeadHits:0,survived:0,survivedAndFired:0,lethalOpeners:0,repliesInWindow:0,
-     headLethalOpeners:0,headRepliesInWindow:0}};
+     fullHPHeadHits:0,survived:0,survivedAndFired:0,lethalOpeners:0,opponentInFlight:0,
+     headLethalOpeners:0,headOpponentInFlight:0}};
 }
 function countHeadDuel(r,f){
  f.completed++;
@@ -1017,20 +1064,18 @@ function countHeadDuel(r,f){
    f.firstHeadLethal++;
    if(shots.find(e=>e.zone!==miss)===firstHead)f.firstHitHeadLethal++;
  }
- for(const [i,e] of shots.entries()){
+ for(const e of shots){
    if(!isHead(e.zone)||e.hpBefore!==cfg.hp)continue;
    f.fullHPHeadHits++;
    if(e.hpAfter===0)continue;
    f.survived++;
-   // A shot after the first lethal belongs to the reply window, even at the same timestamp.
-   const end=lethal?shots.indexOf(lethal)+1:shots.length;
-   if(shots.slice(i+1,end).some(s=>s.side!==e.side))f.survivedAndFired++;
+   if(r.events.some(s=>s.type==='fire'&&s.side!==e.side&&s.ms>=e.ms&&(!lethal||s.ms<lethal.ms)))f.survivedAndFired++;
  }
  if(!lethal)return;
  f.lethalOpeners++;
- const reply=shots.slice(shots.indexOf(lethal)+1).some(e=>e.side!==lethal.side&&e.ms<=lethal.ms+cfg.tieMs);
- if(reply)f.repliesInWindow++;
- if(isHead(lethal.zone)){f.headLethalOpeners++;if(reply)f.headRepliesInWindow++;}
+ const reply=shots.some(e=>e.side!==lethal.side&&e.firedAt<lethal.ms&&e.ms>=lethal.ms);
+ if(reply)f.opponentInFlight++;
+ if(isHead(lethal.zone)){f.headLethalOpeners++;if(reply)f.headOpponentInFlight++;}
 }
 function headSummary(){
  const groups=new Map();
@@ -1058,7 +1103,7 @@ function headResults(group){
  }
  lines.push('Первое попадание в голову обнулило HP: '+f.firstHeadLethal+' / '+f.completed+' дуэлей.',
    'Цель сохранила HP: '+f.survived+' / '+f.fullHPHeadHits+' попаданий в голову при 100 HP. Из выживших успели выстрелить: '+f.survivedAndFired+' / '+f.survived+'.',
-   'Ответ в финальном окне: '+f.repliesInWindow+' / '+f.lethalOpeners+' финалов. После попадания в голову: '+f.headRepliesInWindow+' / '+f.headLethalOpeners+'.');
+   'Пуля второй стороны ещё в полёте при первом 0 HP: '+f.opponentInFlight+' / '+f.lethalOpeners+' финалов. После попадания в голову: '+f.headOpponentInFlight+' / '+f.headLethalOpeners+'.');
  return lines.join('\n');
 }
 let reportURL;
@@ -1071,7 +1116,7 @@ function report(){
  $('heartResults').textContent=groups.filter(g=>g.comparisonId).map(g=>{
    const a=g.aim,f=g.free;
    return 'Пара '+g.comparisonId+' · '+g.order+' · '+g.variant+'\nСердце '+a.heart+' · соседние зоны '+a.neighbor+' · промахи '+a.miss+' · пропуски '+a.skip+
-     '\nПервое попадание завершило дуэль в сердце · '+f.firstHitHeart+' / '+f.completed+' завершённых (игрок — '+f.byPlayer+'). В этих дуэлях другая сторона успела выстрелить в '+f.opponentFired+', ответить в окне в '+f.replyInWindow+'.';
+     '\nПервое попадание завершило дуэль в сердце · '+f.firstHitHeart+' / '+f.completed+' завершённых (игрок — '+f.byPlayer+'). В этих дуэлях другая сторона успела выстрелить в '+f.opponentFired+', пуля была в полёте при первом 0 HP в '+f.opponentInFlight+'.';
  }).join('\n\n');
  const json=JSON.stringify({version:VERSION,schema:4,parameters:cfg,sessionCount:sessions.length,counts,heartSummary:groups,headSummary:heads,balanceSummary:balanceSummary(),sessions,observations},(k,v)=>k==='plannedCue'?undefined:v);
  if($('output').value===json&&reportURL)return;
@@ -1107,4 +1152,3 @@ $('copy').onclick=async()=>{
 };
 window.addEventListener('pagehide',()=>pauseGame('pagehide'));report();
 </script></body></html>
-
