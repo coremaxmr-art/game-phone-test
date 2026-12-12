@@ -1,6 +1,6 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>Свободная дуэль R3 · GameDev</title>
+<meta name="color-scheme" content="dark"><title>Свободная дуэль R4 · GameDev</title>
 <style>
 :root{--paper:#f6e8d2;--muted:#c6b39e;--gold:#fbc783;--panel:#30272b;--line:#57474a;--green:#a4d3ac;color-scheme:dark;font:16px/1.4 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;color:var(--paper);background:#211c21}main{width:min(100%,650px);margin:auto;padding:12px max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom))}
@@ -30,13 +30,46 @@ html.in-duel{overflow-anchor:none}.meters>div{min-width:0}
 #replay{position:absolute;z-index:2;inset:0;display:grid;grid-template-rows:auto 1fr auto;align-items:center;background:#211b23ee;padding:10px;color:var(--paper);cursor:default}
 #replay header{display:flex;align-items:center;justify-content:space-between}#replay svg{height:100%;min-height:0;width:100%}#replayLine{min-height:2.8em}
 #download{display:inline-block;padding:10px 14px;border-radius:9px;text-decoration:none;touch-action:manipulation}
+.soundChoice{grid-column:1/-1;display:flex;align-items:center;gap:.5em;min-height:42px}.soundChoice input{width:20px;height:20px;accent-color:var(--gold)}
+html.in-duel,html.in-duel body{overflow:hidden;overscroll-behavior:none}
+.in-duel main>:not(#game){display:none}
+#game{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;margin:0;padding:0;border-radius:0;isolation:isolate;overflow:hidden;
+ --left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));--top:max(6px,env(safe-area-inset-top));--bottom:max(8px,env(safe-area-inset-bottom))}
+#arena{position:absolute;inset:0;height:100%;margin:0;border-radius:0}
+#street{object-fit:cover}#game .meters{position:absolute;z-index:1;top:var(--top);left:var(--left);right:var(--right);align-items:start;pointer-events:none}
+.meters>div{border-radius:8px;background:#221b20ed;padding:4px 8px}.playerMeter{grid-template-rows:auto auto auto}#damageLabel{min-height:0}
+.duelNav{position:absolute;z-index:2;left:var(--left);right:var(--right);top:calc(var(--top) + 58px);display:flex;justify-content:space-between;pointer-events:none}.duelNav button{pointer-events:auto;font-size:.8rem;padding:4px 9px}
+#conditions,#weapons,#botMessage,#lastHit{display:none}
+#cue{top:calc(var(--top) + 62px);font-size:.83rem}
+#holsters{inset:auto var(--right) var(--bottom) var(--left)}.holster{position:relative;min-width:72px;padding:6px}.holster svg{height:42px}
+.drum{position:absolute;top:50%;left:calc(100% + 5px);margin-top:-17px;width:34px;height:34px;border:2px solid #f5d19b;border-radius:50%;background:#493b38;display:none;transition:transform .16s}
+[data-hand=right] .drum{left:auto;right:calc(100% + 5px)}.active .drum{display:block}
+.drum i{position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#f9ce81;border:1px solid #d9b784;transform:rotate(var(--angle)) translateY(-10px)}.drum i.empty{background:#231c20;border-color:#8b7972}
+#heldGun{position:absolute;width:clamp(62px,15vmin,105px);bottom:calc(var(--bottom) + 62px);right:var(--right);pointer-events:none;transform:translateY(calc(var(--kick)*-7px)) rotate(calc(22deg + var(--kick)*8deg))}
+#heldGun.left{right:auto;left:var(--left);transform:scaleX(-1) translateY(calc(var(--kick)*-7px)) rotate(calc(22deg + var(--kick)*8deg))}
+#bodyMap #incomingMarks circle,#hitMarks circle{fill:#8b423a;stroke:#ead4b6;stroke-width:1;opacity:.55}#bodyMap #incomingMarks circle:last-child,#hitMarks circle:last-child{fill:#e83322;stroke:white;opacity:1}
+#game.plain #bodyMap [data-head-core]:not([data-lit]),#game.plain #bodyMap [data-zone="Сердце"]:not([data-lit]),#game.plain #bodyMap [data-heart-core]{opacity:0}
+#game.plain #bodyMap [data-head-outer]:not([data-lit]){fill:#d2b99a}
+#game.plain #target [data-head-core],#game.plain #target [data-heart-core],#game.plain #heart{opacity:0}#game.plain #target [data-head-outer]{fill:#d2b99a}#game.plain #figure [data-zone]{stroke:none}
+#indicators,#feedback,#hint{position:absolute;left:50%;transform:translateX(-50%);background:#292129ed;color:#fff2d9;border-radius:8px;pointer-events:none;margin:0;padding:4px 8px;text-align:center}
+#indicators{bottom:calc(var(--bottom) + 82px);width:min(86%,320px);font-size:.76rem}
+#feedback{bottom:calc(var(--bottom) + 118px);width:max-content;max-width:92%;font-size:.8rem}
+#hint{top:calc(var(--top) + 108px);width:max-content;max-width:94%;font-size:.86rem}
+#game.plain:not(.tutorial) #hint,#game.tutorial #feedback{display:none}
+#guideArrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 1px 2px #30202a)}
+#controls{position:absolute;bottom:calc(var(--bottom) + 155px);left:50%;transform:translateX(-50%);width:max-content;max-width:95%}
+#impactText{bottom:calc(var(--bottom) + 58px);width:fit-content;left:50%;right:auto;transform:translateX(-50%)}
+#replay{z-index:5;padding:var(--top) var(--right) var(--bottom) var(--left)}
+#ending,.overlay{position:absolute;z-index:6;top:50%;left:50%;transform:translate(-50%,-50%);width:min(93%,430px);margin:0;padding:16px;background:#292128f7;border-radius:12px;border:1px solid var(--line);max-height:88%;overflow:auto}
+#paused{z-index:10;text-align:center;box-shadow:0 0 0 200vmax #1d1823bb}#resume{margin-top:12px}
+#game.frozen *,#game.frozen #arena::after{animation-play-state:paused!important}
+@media(max-height:480px){#hint{top:calc(var(--top) + 66px);max-width:60%}#game.tutorial #cue{top:calc(var(--top) + 34px)}#feedback{bottom:calc(var(--bottom) + 48px);max-width:55%}#indicators{bottom:var(--bottom);width:35%}#controls{left:var(--left);bottom:calc(var(--bottom) + 74px);transform:none;max-width:42%}#game:not(.tutorial) #hint{max-width:50%;font-size:.72rem}}
 </style></head><body><main>
-<header class="header"><h1>Свободная дуэль R3</h1><button id="exit" hidden>Выйти</button></header>
+<header class="header"><h1>Свободная дуэль R4</h1></header>
 <section id="menu" class="card"><canvas id="panorama" width="800" height="280" aria-hidden="true" style="width:100%;display:block;border-radius:8px;margin-bottom:12px"></canvas><h2>Условия дуэли</h2><div class="fields">
 <label>Дистанция<select id="distance"><option value="near">Ближняя</option><option value="mid" selected>Средняя</option><option value="far">Дальняя</option></select></label>
 <label>Соперник<select id="level"><option value="novice">Новичок</option><option value="easy">Лёгкий</option><option value="medium" selected>Средний</option><option value="advanced">Продвинутый</option><option value="hard">Сложный</option></select></label>
-<label>Зона сердца<select id="variant"><option value="B">B · уменьшенная</option><option value="A">A · исходная</option></select></label>
-<label>Зона головы<select id="headVariant"><option value="B">Голова B · две зоны</option><option value="A">Голова A · цельная</option></select></label></div>
+<label class="soundChoice"><input type="checkbox" id="soundOn" checked> Звук дуэли</label></div>
 <button id="start" class="primary wide">Начать дуэль</button><button id="learn" class="wide" style="margin-top:7px">Пройти обучение · средняя дистанция</button>
 <details id="headCompare"><summary>Сравнить зоны головы A и B</summary>
 <div class="fields"><label>Пара<select id="headDistance"><option value="mid">Сложный · средняя</option><option value="far">Сложный · дальняя</option></select></label>
@@ -47,8 +80,9 @@ html.in-duel{overflow-anchor:none}.meters>div{min-width:0}
 <div class="fields"><label>Пара<select id="pairPreset"><option value="mid">Средний · средняя</option><option value="far">Сложный · дальняя</option></select></label>
 <label>Порядок<select id="order"><option value="AB">A → B</option><option value="BA">B → A</option></select></label></div>
 <p id="compareHint"></p><button id="compareNext"></button> <button id="stopCompare" hidden>Закончить сравнение</button></details>
-<details id="tasks"><summary>Проверки механики</summary><label>Задание<select id="task"></select></label><label id="gapLabel" hidden>Разница между выстрелами<select id="gap"></select></label><p id="brief" class="muted"></p><button id="run">Начать задание</button></details></section>
-<section id="game" class="card" hidden><small id="conditions"></small><div class="meters"><div class="playerMeter"><svg id="bodyMap" aria-hidden="true" viewBox="-52 -73 104 146"></svg><span>Ты · <b id="pHP">100</b> HP</span><span id="damageLabel"></span><progress id="pBar" max="100" value="100"></progress></div><div>Соперник · <b id="bHP">100</b> HP<progress id="bBar" max="100" value="100"></progress></div></div>
+<details id="tasks"><summary>Проверки механики</summary><div class="fields"><label>Зона сердца<select id="variant"><option value="B">B · уменьшенная</option><option value="A">A · исходная</option></select></label>
+<label>Зона головы<select id="headVariant"><option value="B">Голова B · две зоны</option><option value="A">Голова A · цельная</option></select></label></div><label>Задание<select id="task"></select></label><label id="gapLabel" hidden>Разница между выстрелами<select id="gap"></select></label><p id="brief" class="muted"></p><button id="run">Начать задание</button></details></section>
+<section id="game" class="card" hidden><div class="duelNav"><button id="exit">Выйти</button><button id="pause">Пауза</button></div><small id="conditions"></small><div class="meters"><div class="playerMeter"><svg id="bodyMap" aria-hidden="true" viewBox="-52 -73 104 146"></svg><span>Ты · <b id="pHP">100</b> HP</span><span id="damageLabel"></span><progress id="pBar" max="100" value="100"></progress></div><div>Соперник · <b id="bHP">100</b> HP<progress id="bBar" max="100" value="100"></progress></div></div>
 <div id="arena"><canvas id="street" width="800" height="600"></canvas>
 <svg id="target" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="128" height="128" aria-label="Соперник">
 <ellipse cx="0" cy="66" rx="29" ry="4" fill="#39252d" opacity=".32"/>
@@ -65,14 +99,17 @@ html.in-duel{overflow-anchor:none}.meters>div{min-width:0}
 </g><path d="M-10 -34 L10 -34 L1 -24 Z" fill="#942f31"/><path d="M-15 9 H15 V13 H-15 Z" fill="#513b34"/>
 <path id="hatband" data-band d="M-12 -55 H12" stroke="#e5b476" stroke-width="2"/>
 
-<circle id="heart" data-zone="Сердце" cx="0" cy="-15" r="10" fill="#ffe0a2"/><circle data-heart-core cx="0" cy="-15" r="9" fill="#211b20"/><g class="marks" fill="#e3332f" stroke="#fff4ca" stroke-width="1" pointer-events="none"></g></g>
+<circle id="heart" data-zone="Сердце" cx="0" cy="-15" r="10" fill="#ffe0a2"/><circle data-heart-core cx="0" cy="-15" r="9" fill="#211b20"/><g class="marks" fill="#e3332f" stroke="#fff4ca" stroke-width="1" pointer-events="none"></g></g><g id="hitMarks" pointer-events="none"></g>
 </svg>
+<svg id="heldGun" viewBox="14 12 68 44" aria-hidden="true" hidden></svg>
 <div id="ring" hidden></div><div id="impact" hidden></div><output id="impactText" hidden></output><div id="cue">Жди сигнала</div><div id="holsters"></div>
 <section id="replay" hidden><header><b>Повтор финала</b><button id="skip">Пропустить</button></header>
 <svg viewBox="-80 -80 160 160" aria-hidden="true"><g id="replayFigure"></g><circle id="replayMark" r="4" fill="#ed472d" stroke="white" stroke-width="1.5" visibility="hidden"/></svg><p id="replayLine"></p></section></div>
 <div id="indicators"><div><b id="ready"></b><progress id="readyMeter" max="1"></progress></div><div><b id="spread"></b><progress id="spreadMeter"></progress></div></div>
 <p id="weapons"></p><p id="feedback" class="feedback" aria-live="polite"></p><p id="botMessage" class="muted"></p><p id="lastHit" class="muted"></p>
-<p id="hint" class="instruction"></p><div id="controls"><button id="reload">Перезарядить</button><button id="pickLeft" hidden>Поднять левый</button><button id="pickRight" hidden>Поднять правый</button><button id="pair" hidden>Выполнить пару выстрелов</button></div>
+<p id="hint" class="instruction"></p><div id="controls"><button id="pickLeft" hidden>Поднять левый</button><button id="pickRight" hidden>Поднять правый</button><button id="pair" hidden>Выполнить пару выстрелов</button></div>
+<svg id="guideArrow" aria-hidden="true" hidden><defs><marker id="arrowTip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#fff2ad"/></marker></defs><line stroke="#fff2ad" stroke-width="3" marker-end="url(#arrowTip)"/></svg>
+<section id="paused" class="overlay" role="dialog" aria-label="Пауза" hidden><h2>Пауза</h2><button id="resume" class="primary">Продолжить</button></section>
 <section id="ending" hidden><h2 id="title"></h2><p id="reason"></p><p id="finalPlayer"></p><p id="finalBot"></p><div class="row"><button id="again" class="primary">Реванш</button><button id="back">Настройки дуэли</button></div></section></section>
 <details id="export"><summary>Общий отчёт</summary><p id="summary"></p>
 <a id="download" class="primary" download>Скачать JSON</a> <button id="copy">Скопировать общий отчёт</button><p id="copyStatus" role="status"></p>
@@ -89,7 +126,7 @@ html.in-duel{overflow-anchor:none}.meters>div{min-width:0}
 <textarea id="output" readonly aria-label="Общий отчёт"></textarea></details>
 <details><summary>Параметры QA</summary><pre id="params"></pre></details></main><script>
 'use strict';
-const VERSION='GD-01-FREEFIRE-IPHONE-QA-03';
+const VERSION='GD-01-FREEFIRE-IPHONE-QA-04';
 const cfg={
   size:{near:160,mid:128,far:96}, capacity:6, readyMs:250, recoilMs:500, reloadMs:1500, pickupMs:900, tieMs:50,
   recoilRadiusPx:24, woundRadiusPx:12, signalDelayMs:850, swipePx:24, hp:100,
@@ -132,6 +169,8 @@ function makeFigure(container){
  return copy;
 }
 const hpFigure=makeFigure($('bodyMap')), replayFigure=makeFigure($('replayFigure'));
+const incomingMarks=document.createElementNS('http://www.w3.org/2000/svg','g');
+incomingMarks.id='incomingMarks';$('bodyMap').append(incomingMarks);
 // Both the control exercise and variant B use these two SVG ellipses.
 function setHead(figure,variant){
  const outer=figure.querySelector('[data-head-outer]'),core=figure.querySelector('[data-head-core]');
@@ -160,14 +199,26 @@ function setHeart(figure,radius){
  figure.querySelector('[data-zone="Сердце"]').setAttribute('r',radius);
  figure.querySelector('[data-heart-core]').setAttribute('r',radius-1);
 }
-let damageTimer,replayTimer;
+// UI effects share the same suspension boundary as the game clock.
+function suspendableTimer(){
+ let handle,callback,remaining,due;
+ function stop(){clearTimeout(handle);handle=null;callback=null;}
+ function resume(){
+   if(!callback||handle!=null)return;
+   due=performance.now()+remaining;
+   handle=setTimeout(()=>{const run=callback;stop();run();},remaining);
+ }
+ return {stop,resume,start(fn,ms){stop();callback=fn;remaining=ms;resume();},
+   pause(){if(handle!=null){remaining=Math.max(0,due-performance.now());clearTimeout(handle);handle=null;}}};
+}
+const damageTimer=suspendableTimer(),replayTimer=suspendableTimer();
 const voices=new Set();
 function trackSound(osc,gain){
  voices.add(osc);
  osc.onended=()=>{voices.delete(osc);osc.disconnect();gain.disconnect();};
 }
 function sound(from,to,duration,type,volume){
- if(audio?.state!=='running')return;
+ if(!$('soundOn').checked||audio?.state!=='running')return;
  const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
  osc.type=type;osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+duration);
  gain.gain.setValueAtTime(volume,t);gain.gain.exponentialRampToValueAtTime(.001,t+duration);
@@ -175,7 +226,7 @@ function sound(from,to,duration,type,volume){
  osc.start(t);osc.stop(t+duration);
 }
 function clearDamage(){
- clearTimeout(damageTimer);arena.classList.remove('damage');$('damageLabel').textContent='';
+ damageTimer.stop();arena.classList.remove('damage');$('damageLabel').textContent='';
  hpFigure.querySelector('[data-lit]')?.removeAttribute('data-lit');
 }
 function damageFeedback(zone,before,after,hit){
@@ -184,14 +235,19 @@ function damageFeedback(zone,before,after,hit){
  hpFigure.querySelector('[data-zone="'+drawnZone+'"]').setAttribute('data-lit','');
  $('damageLabel').textContent='−'+(before-after)+' · '+zone+' · '+before+' → '+after+' HP';
  void arena.offsetWidth;arena.classList.add('damage');
- damageTimer=setTimeout(clearDamage,720);
+ damageTimer.start(clearDamage,720);
 }
 const holsterSvg='<svg viewBox="0 0 80 84" aria-hidden="true"><g class="sidearm"><path d="M17 16 L54 16 L64 24 L60 32 L46 28 L43 44 L34 43 L36 26 L17 26 Z" fill="#abc2bc" stroke="#352930" stroke-width="3"/><path class="glove" d="M49 25 Q51 20 55 22 L64 25 Q69 27 69 34 L79 43 L72 52 L57 42 Q50 39 48 31 Q46 27 49 25Z" fill="#c18a5f" stroke="#533b34" stroke-width="2"/></g><path d="M11 30 Q32 36 54 29 L49 60 Q45 76 30 78 Q18 73 16 61 Z" fill="#9a5334" stroke="#3c2728" stroke-width="3"/><path d="M17 39 Q33 45 49 38" fill="none" stroke="#f0bc7e" stroke-width="3"/><circle cx="34" cy="44" r="3" fill="#f9c274"/></svg>';
 for(const h of hands){
  const el=document.createElement('div');el.className='holster';el.dataset.hand=h;
- el.innerHTML=holsterSvg+'<span></span>';el.setAttribute('aria-label','Кобура · '+handName[h]+', свайп вверх');$('holsters').append(el);
+ const drum=document.createElement('span');drum.className='drum';drum.setAttribute('aria-hidden','true');
+ for(let chamber=0;chamber<cfg.capacity;chamber++){
+   const cell=document.createElement('i');cell.style.setProperty('--angle',chamber*360/cfg.capacity+'deg');drum.append(cell);
+ }
+ el.innerHTML=holsterSvg+'<span></span>';el.insertBefore(drum,el.lastChild);el.setAttribute('aria-label','Кобура · '+handName[h]+', свайп вверх для извлечения, тап по активной для перезарядки');$('holsters').append(el);
 }
 const holsters=[...document.querySelectorAll('.holster')];
+$('heldGun').append(holsters[0].querySelector('.sidearm').cloneNode(true));
 const ctx = document.getElementById("street").getContext("2d");
 function shape(color, points) {
   ctx.fillStyle = color;
@@ -251,7 +307,7 @@ async function enableAudio() {
 }
 
 function playTone() {
-  if (audio?.state !== 'running') return false;
+  if (!$('soundOn').checked || audio?.state !== 'running') return false;
   const tone = audio.createOscillator(), volume = audio.createGain(), now = audio.currentTime;
   tone.frequency.value = 520;
   volume.gain.setValueAtTime(.18, now);
@@ -279,7 +335,7 @@ for(const field of noteFields){
 try{sessions=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(sessions))sessions=[];}catch{sessions=[];}
 for(const rec of sessions) if(rec.status==='active')rec.status='interrupted';
 function save(){try{localStorage.setItem(key,JSON.stringify(sessions));}catch{/* Current tab still holds the complete report. */}}
-function actor(){return {hp:cfg.hp,hand:null,hat:true,last:-Infinity,wound:{left:false,right:false},guns:{left:{ammo:cfg.capacity,down:false},right:{ammo:cfg.capacity,down:false}},job:null};}
+function actor(){return {hp:cfg.hp,hand:null,hat:true,last:-Infinity,wound:{left:false,right:false},guns:{left:{ammo:cfg.capacity,down:false,shots:0},right:{ammo:cfg.capacity,down:false,shots:0}},job:null};}
 function fresh(mode,level,distance){return {mode,level,distance,player:actor(),bot:actor(),phase:'waiting',deadline:null,botAt:0,step:0,fast:false,waited:false,clicked:false,reloaded:false,early:false,feedback:'Подожди общего сигнала.',botMessage:'',reason:'',kills:{}};}
 function log(type,t,side=null,data={}){
  record.events.push({ms:t,type,side,hand:side?game[side].hand:null,...data});
@@ -327,16 +383,23 @@ function available(t,side,action,data={}){
 }
 function draw(side,h,t){
  if(!available(t,side,'draw'))return false;
+ if(side==='player'&&game.mode==='learn'&&!['draw','switch','spare'].includes(game.lesson))return blocked(t,side,'draw','script');
  const a=game[side];
  if(a.guns[h].down)return blocked(t,side,'draw','down',{requested:h});
  if(a.hand===h)return false;
  cancel(a,side,t,'draw');const previous=a.hand;a.hand=h;
- log(previous?'switch':'draw',t,side,{previous});say(side,'Оружие готово · '+handName[h]+' рука.');return true;
+ log(previous?'switch':'draw',t,side,{previous});say(side,'Оружие готово · '+handName[h]+' рука.');
+ if(side==='player'&&game.mode==='learn'){
+   if(game.lesson==='draw')lessonStep('aim',t);
+   else lessonStep(game.lesson==='switch'?'firstDisarm':'secondDisarm',t);
+ }
+ return true;
 }
 function job(side,kind,h,t){
  if(!available(t,side,kind))return false;
  const a=game[side];
  if(a.job)return blocked(t,side,kind,'busy');
+ if(side==='player'&&game.mode==='learn'&&kind==='reload'&&game.lesson!=='reload'&&!(game.lesson==='aim'&&a.guns[h]?.ammo===0))return blocked(t,side,kind,'script');
  if(kind==='reload'){
    if(!h)return blocked(t,side,kind,'holster');
    if(a.guns[h].ammo===cfg.capacity)return blocked(t,side,kind,'full');
@@ -352,6 +415,15 @@ function finishJob(side,t){
  else{w.down=false;a.hand=j.h;}
  a.job=null;log(j.kind+'_end',j.end,side,{weapon:j.h,before,ammo:w.ammo});
  say(side,(j.kind==='reload'?'Барабан полон':'Револьвер поднят')+' · '+w.ammo+' патр.');
+ if(side==='player'&&game.mode==='learn'){
+   if(game.lesson==='reload'&&j.kind==='reload'){
+     // A practice miss can wound or disarm the dummy before its scripted demonstration.
+     game.bot=actor();log('new_dummy',t,'bot');draw('bot','right',t);lessonStep('injury',t);
+   }
+   if(game.lesson==='pickup'&&j.kind==='pickup'){
+     lessonStep('independent',t);endTask(t,'Револьвер поднят. Теперь начни обычную дуэль.');
+   }
+ }
  if(side==='player'&&j.kind==='reload'&&game.clicked)game.reloaded=true;
 }
 function knock(side,t){
@@ -365,7 +437,13 @@ function finish(t,title,reason){
  game.phase='done';game.title=title;game.reason=reason;
  for(const side of ['player','bot'])cancel(game[side],side,t,'finish');
  record.status='completed';record.result={title,reason,playerHP:game.player.hp,botHP:game.bot.hp};
- if(game.mode==='free')record.result.heart=freeOutcome(record);
+ if(game.mode==='free'){
+   const outcome=freeOutcome(record);record.result.heart=outcome;
+   const firstDamage=record.events.find(e=>e.type==='shot'&&e.hpAfter<e.hpBefore);
+   const answeredAfterFirstDamage=record.events.slice(record.events.indexOf(firstDamage)+1)
+     .some(e=>e.type==='shot'&&e.side!==firstDamage?.side);
+   if(outcome)record.result.balance={...outcome,firstDamageLethal:firstDamage.hpAfter===0,firstDamageMs:firstDamage.ms,answeredAfterFirstDamage,finishMs:t};
+ }
  log('result',t,null,record.result);save();
  if(record.comparison?.kind==='heart'&&comparison?.id===record.comparison.id)comparison.step++;
  if(record.comparison?.kind==='head'&&headPair?.id===record.comparison.id){
@@ -407,14 +485,14 @@ function beginReplay(){
  function play(index){
    showReplayAction(actions[index]);
    const next=actions[index+1];
-   replayTimer=setTimeout(next?()=>play(index+1):()=>closeReplay(false),
+   replayTimer.start(next?()=>play(index+1):()=>closeReplay(false),
      next?Math.min(1100,Math.max(550,(next.ms-actions[index].ms)*3)):900);
  }
  play(0);
 }
 function closeReplay(skipped){
- if($('replay').hidden||!game)return;
- clearTimeout(replayTimer);$('replay').hidden=true;
+ if($('replay').hidden||!game||pausedAt!==null)return;
+ replayTimer.stop();$('replay').hidden=true;
  log(skipped?'replay_skip':'replay_end',now());save();render(now());
 }
 $('skip').onclick=()=>closeReplay(true);
@@ -435,7 +513,7 @@ function shoot(side,point,t,intended=null){
  if(why){
    if(why==='empty'&&side==='player'){
      game.clicked=true;
-     if(audio?.state==='running'){
+     if($('soundOn').checked&&audio?.state==='running'){
        const tick=audio.createOscillator(),gain=audio.createGain();
        tick.type='square';tick.frequency.value=190;gain.gain.value=.045;
        gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.025);
@@ -445,6 +523,7 @@ function shoot(side,point,t,intended=null){
    return blocked(t,side,'shot',why,attempt);
  }
  if(side==='player'){
+   if(game.mode==='learn'&&game.lesson!=='aim')return blocked(t,side,'shot','script',attempt);
    if(game.mode==='headAim'&&spread(a,t).radius>0)return blocked(t,side,'shot','recovery',attempt);
    const beforeInjury=['swap','wound'].includes(game.mode)&&!game.step;
    const awaitingOtherHand=game.mode==='swap'&&h!=='left'||game.mode==='wound'&&h!=='right';
@@ -455,7 +534,7 @@ function shoot(side,point,t,intended=null){
  const angle=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*cone.radius/scale;
  const hit={x:point.x+Math.cos(angle)*r,y:point.y+Math.sin(angle)*r};
  const before=b.hp,zone=classify(hit,b);
- const previous=a.last;a.last=t;a.guns[h].ammo--;b.hp=Math.max(0,b.hp-cfg.damage[zone]);
+ const previous=a.last;a.last=t;a.guns[h].ammo--;a.guns[h].shots++;b.hp=Math.max(0,b.hp-cfg.damage[zone]);
  log('shot',t,side,{...attempt,hit,zone,damage:cfg.damage[zone],spread:cone,spent:1,ammo:a.guns[h].ammo,hpBefore:before,hpAfter:b.hp});
  sound(120,48,.045,'sawtooth',.045);
  if(side==='player'&&zone!==miss)sound(690,960,.09,'sine',.105);
@@ -467,6 +546,11 @@ function shoot(side,point,t,intended=null){
  if(zone===gun)knock(enemy,t);
  if(zone==='Шляпа')b.hat=false;
  if(zone===arm){b.wound[b.hand]=true;log('wound',t,enemy,{weapon:b.hand});say(enemy,'Ранена '+handName[b.hand]+' рука · можно сменить кобуру.');}
+ if(zone!==miss){
+   const mark=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   mark.setAttribute('cx',hit.x);mark.setAttribute('cy',hit.y);mark.setAttribute('r',side==='player'?'3.6':'6');
+   (side==='player'?$('hitMarks'):incomingMarks).append(mark);
+ }
  if(side==='player'){lastMark={hit,t};$('impactText').textContent=zone+' · '+before+' → '+b.hp+' HP';}
  const range=game.mode!=='free'&&game.mode!=='tie';
  if(!b.hp&&before){
@@ -479,13 +563,17 @@ function shoot(side,point,t,intended=null){
 function endTask(t,why){finish(t,'Задание выполнено',why);}
 function practiceShot(t,previous,cone,zone,hit){
  const g=game;
+ if(g.mode==='learn'){
+   if(g.lesson==='aim'&&zone==='Корпус')lessonStep('recover',t);
+   else if(g.lesson==='aim')g.lessonRetry='Попробуй ещё раз. ';
+   return;
+ }
  if(g.mode==='headAim'){finishHeadTrial(t,zone,hit);return;}
  if(g.mode==='aim'){finishAimAttempt(t,zone);return;}
- if(g.mode==='recoil'||g.mode==='learn'){
+ if(g.mode==='recoil'){
    if(cone.recoil>0)g.fast=true;
    else if(g.fast&&Number.isFinite(previous))g.waited=true;
-   if(g.fast&&g.waited&&(g.mode==='recoil'||g.reloaded))
-     endTask(t,g.mode==='learn'?'Оружие извлечено. Ты сравнил темп и восстановил стрельбу после щелчка.':'В журнале есть выстрел с остаточной отдачей и выстрел после её затухания.');
+   if(g.fast&&g.waited)endTask(t,'В журнале есть выстрел с остаточной отдачей и выстрел после её затухания.');
  }else if((g.mode==='wound'||g.mode==='swap')&&g.step===1&&g.player.hand===(g.mode==='swap'?'left':'right')){
    endTask(t,'Радиус от ранения '+cone.wound+' px · фактическая зона — '+zone+'.');
  }else if(g.mode==='empty'&&g.reloaded)endTask(t,'После щелчка барабан перезаряжен и новый тап принят.');
@@ -522,6 +610,15 @@ function planBot(t){
 }
 function drillBot(t){
  const g=game,h=g.player.hand;if(!h)return;
+ if(g.mode==='learn'){
+   if(g.lesson==='recover'&&spread(g.player,t).recoil===0)lessonStep('reload',t);
+   if(t<g.lessonAt+600)return;
+   const sign=h==='left'?-1:1;
+   if(g.lesson==='injury'&&shoot('bot',{x:-24*sign,y:-12},t,arm))lessonStep('switch',t);
+   if(['firstDisarm','secondDisarm'].includes(g.lesson)&&shoot('bot',{x:-39*sign,y:8},t,gun))
+     lessonStep(g.lesson==='firstDisarm'?'spare':'pickup',t);
+   return;
+ }
  if(['wound','swap'].includes(g.mode)&&g.step===0&&h==='right'){
    shoot('bot',{x:-24,y:-12},t,arm);g.step=1;
  }else if(g.mode==='drop'&&[1,2].includes(g.step)&&t>=g.bot.last+cfg.recoilMs){
@@ -545,6 +642,40 @@ function runPair(){
  if(game.phase==='live')shoot('bot',{x:0,y:-15},t+gap,'Сердце');resolve(t+gap+cfg.tieMs+1);
  save();render(t+gap+cfg.tieMs+1);
 }
+function lessonStep(step,t){
+ game.lesson=step;game.lessonAt=t;game.lessonRetry='';log('lesson_step',t,'player',{step});
+}
+function renderLesson(t){
+ const g=game,h=g.player.hand||'right',otherHand=other(h);
+ const spare=hands.find(k=>!g.player.guns[k].down);
+ const holster=k=>'[data-hand="'+k+'"]';
+ const steps={
+   waiting:['Дождись сигнала','#cue'],
+   draw:['Сигнал! Свайпни вверх от кобуры',holster('right')],
+   aim:['Оружие готово. Коснись отмеченной зоны','#target'],
+   recover:['Попадание. Дождись восстановления прицела','#spreadMeter'],
+   reload:['Прицел готов. Коснись кобуры, чтобы перезарядить',holster(h)],
+   injury:['Барабан полон. Следи за здоровьем','#pBar'],
+   switch:['Рука ранена. Достань второй револьвер',holster(otherHand)],
+   firstDisarm:['Рука сменена. Следи за кобурой',holster(h)],
+   spare:['Револьвер выбит. Свайпни от запасной кобуры',holster(spare)],
+   secondDisarm:['Запасной готов. Следи за кобурой',holster(h)],
+   pickup:['Оба револьвера выбиты. Подними один','#pickRight']
+ };
+ const arrow=$('guideArrow'),hint=$('hint');
+ if(g.phase==='done'){arrow.style.display='none';hint.hidden=true;return;}
+ const [instruction,selector]=steps[g.lesson||'waiting'];
+ let message=instruction,anchor=selector;
+ if(g.player.job){message=g.player.job.kind==='reload'?'Идёт перезарядка':'Револьвер поднимается';anchor='#readyMeter';}
+ else if(g.lesson==='aim'&&!g.player.guns[h].ammo){message='Коснись кобуры, чтобы перезарядить';anchor=holster(h);}
+ else if(g.lesson==='aim'&&g.lessonRetry)message=g.lessonRetry+'Коснись отмеченной зоны';
+ hint.hidden=false;hint.textContent=message;
+ const from=hint.getBoundingClientRect(),to=document.querySelector(anchor).getBoundingClientRect();
+ const line=arrow.querySelector('line');
+ line.setAttribute('x1',from.left+from.width/2);line.setAttribute('y1',to.bottom<from.top?from.top:from.bottom);
+ line.setAttribute('x2',to.left+to.width/2);line.setAttribute('y2',to.top+to.height*(anchor==='#target'?0.525:0.5));
+ arrow.removeAttribute('hidden');arrow.style.display='block';
+}
 function help(){
  const g=game;
  if(g.phase==='waiting')return 'После сигнала проведи вверх от одной из двух кобур.';
@@ -554,13 +685,13 @@ function help(){
  if(g.mode==='tie')return 'Управляемые часы · интервал '+record.gapMs+' мс.';
  if(g.mode==='wound'||g.mode==='swap')return !g.step?'Свайп вверх от правой кобуры. Соперник попадёт в вооружённую руку.':(g.mode==='swap'?'Достань левый револьвер. ':'Продолжай правой рукой. ')+'Целься в корпус. Сравни радиус ранения.';
  if(g.mode==='drop')return ['Достань оружие и целься в револьвер соперника (слева на силуэте).','Соперник достаёт запасной револьвер.','Теперь свайпни от второй кобуры.','Подними револьвер кнопкой, дождись готовности и выстрели.'][g.step];
- if(g.mode==='empty')return g.reloaded?'Сделай выстрел из полного барабана.':g.clicked?'Перезаряди пустой барабан.':'Достань револьвер, выстрели, после готовности тапни ещё раз.';
+ if(g.mode==='empty')return g.reloaded?'Сделай выстрел из полного барабана.':g.clicked?'Коснись активной кобуры, чтобы перезарядить барабан.':'Достань револьвер, выстрели, после готовности тапни ещё раз.';
  if(!g.player.hand)return 'Проведи вверх от кобуры. Затем тапай прямо по сопернику.';
- if(g.mode==='learn'||g.mode==='recoil'){
-   if(!g.fast&&g.player.guns[g.player.hand].ammo===0)return 'Перезаряди барабан и снова попробуй быстрый выстрел.';
+ if(g.mode==='recoil'){
+   if(!g.fast&&g.player.guns[g.player.hand].ammo===0)return 'Коснись активной кобуры и снова попробуй быстрый выстрел.';
    if(!g.fast)return 'Тапни в соперника. Тапни снова, когда патрон готов, а круг разброса ещё виден.';
    if(!g.waited)return 'Теперь дождись нулевого разброса и снова тапни.';
-   return g.reloaded?'Сделай выстрел после перезарядки.':g.clicked?'Выбери ручную перезарядку.':'Опустоши барабан и попробуй выстрелить ещё раз.';
+   return 'Прицел восстановлен.';
  }
  if(g.headVariant==='B')return 'Голова · центр — 100 HP. Голова · край — 50 HP. Сердце — 100 HP.';
  return 'Точка на груди и голова снимают всё HP. Ранение руки увеличивает разброс.';
@@ -575,6 +706,8 @@ function render(t){
  $('hatband').style.visibility=b.hat?'visible':'hidden';
  for(const el of holsters){
    const h=el.dataset.hand,w=a.guns[h];el.classList.toggle('dropped',w.down);el.classList.toggle('active',a.hand===h);
+   const drum=el.querySelector('.drum');drum.style.transform='rotate('+w.shots*360/cfg.capacity+'deg)';
+   for(let i=0;i<drum.children.length;i++)drum.children[i].classList.toggle('empty',i>=w.ammo);
    el.lastChild.textContent=handName[h]+' · '+(w.down?'выбит':w.ammo+'/'+cfg.capacity);
  }
  $('ready').textContent=a.job?(a.job.kind==='pickup'?'Поднятие':'Перезарядка')+' · '+Math.ceil(Math.max(0,a.job.end-t))+' мс':!a.hand?'В кобурах / на земле':wait?'Патрон · '+Math.ceil(wait)+' мс':a.guns[a.hand].ammo?'Патрон готов':'Барабан пуст';
@@ -585,14 +718,18 @@ function render(t){
  $('botMessage').textContent=g.botMessage&&!g.botMessage.startsWith(label.bot)?'Соперник · '+g.botMessage:g.botMessage;
  $('lastHit').textContent=[g.feedback,g.botMessage].includes(g.lastHit)?'':(g.lastHit||'');
  const aim=(g.phase==='live'&&intended()&&g.mode!=='tie'&&g.mode!=='headAim')?' Цель задания — '+intended().toLowerCase()+'.':'';
- $('hint').textContent=help()+aim;
+ $('hint').hidden=false;
+ if(g.mode!=='learn')$('hint').textContent=help()+aim;
+ $('heldGun').toggleAttribute('hidden',!a.hand||g.phase!=='live');
+ $('heldGun').classList.toggle('left',a.hand==='left');
+ $('heldGun').style.setProperty('--kick',cone.recoil/cfg.recoilRadiusPx);
  const allDown=hands.every(h=>a.guns[h].down);
- $('pickLeft').hidden=$('pickRight').hidden=!allDown;$('reload').hidden=allDown||g.mode==='tie';
+ $('pickLeft').hidden=$('pickRight').hidden=!allDown;
  $('pair').hidden=g.mode!=='tie';$('controls').hidden=g.phase==='done';$('exit').hidden=g.phase==='done';
  $('ending').hidden=g.phase!=='done'||!$('replay').hidden;
  if(g.phase==='done'){
    $('title').textContent=g.title;$('reason').textContent=g.reason;
-   $('again').textContent=['free','tie'].includes(g.mode)?'Реванш':'Повторить задание';
+   $('again').textContent=g.mode==='learn'?'Начать самостоятельную дуэль':['free','tie'].includes(g.mode)?'Реванш':'Повторить задание';
  }
  const unit=cfg.size[g.distance]/160;
  function place(el,p){el.style.left='calc(50% + '+p.x*unit+'px)';el.style.top='calc(53% + '+p.y*unit+'px)';}
@@ -600,8 +737,29 @@ function render(t){
  if(!ring.hidden){place(ring,cursor||{x:0,y:0});ring.style.width=ring.style.height=cone.radius*2+'px';}
  $('impactText').hidden=impact.hidden=!lastMark||t-lastMark.t>800;
  if(!impact.hidden)place(impact,lastMark.hit);
+ if(g.mode==='learn')renderLesson(t);
 }
-function now(){return performance.now()-signalAt;}
+let pausedAt=null;
+function now(){return (pausedAt??performance.now())-signalAt;}
+function pauseGame(source){
+ if(!game||pausedAt!==null||(game.phase==='done'&&$('replay').hidden))return;
+ pausedAt=performance.now();cancelAnimationFrame(frame);
+ const id=gesture?.id;gesture=null;
+ if(id!=null&&arena.hasPointerCapture(id))arena.releasePointerCapture(id);
+ damageTimer.pause();replayTimer.pause();for(const voice of voices)voice.stop();
+ log('pause',now(),null,{source});save();
+ $('game').classList.add('frozen');$('paused').hidden=false;$('resume').focus();
+}
+function resumeGame(){
+ if(pausedAt===null||document.hidden)return;
+ const duration=performance.now()-pausedAt;signalAt+=duration;pausedAt=null;
+ if(!record.signal)record.plannedCue=signalAt;
+ $('paused').hidden=true;$('game').classList.remove('frozen');
+ log('resume',now(),null,{duration});save();damageTimer.resume();replayTimer.resume();
+ if(game.phase!=='done')loop();
+}
+$('pause').onclick=()=>pauseGame('button');$('resume').onclick=resumeGame;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame('hidden');});
 function signal(){
  signalAt=performance.now();game.phase='live';record.signal=true;
  // Replace provisional pre-cue offsets with offsets from the displayed cue.
@@ -612,9 +770,10 @@ function signal(){
  if(game.mode==='headAim')beginHeadTrial(0);
  if(game.mode!=='free'&&game.mode!=='tie')draw('bot','right',0);
  game.botAt=cfg.bot[game.level].reaction;
+ if(game.mode==='learn')lessonStep('draw',0);
 }
 function loop(){
- if(!game)return;
+ if(!game||pausedAt!==null)return;
  if(game.phase==='waiting'&&now()>=0)signal();
  const t=now();tick(t);render(t);
  if(game.phase!=='done')frame=requestAnimationFrame(loop);
@@ -627,18 +786,23 @@ function start(mode,level=$('level').value,distance=mode==='free'?$('distance').
  const optionLabel=(id,value)=>Array.from($(id).options).find(o=>o.value===value).text;
  $('conditions').textContent=optionLabel('level',level)+' · '+optionLabel('distance',distance)+' дистанция · сердце '+variant+' · Голова '+headVariant;
  record={number:sessions.length+1,mode,level,distance,variant,heartVariant:variant,headVariant,comparison:comparisonStep,size:cfg.size[distance],status:'active',signal:false,plannedCue:signalAt,inputs:[],events:[]};
+ record.sound=$('soundOn').checked;
+ $('game').classList.toggle('plain',mode==='free'&&!comparisonStep||mode==='learn');
+ $('game').classList.toggle('tutorial',mode==='learn');
  $('finalPlayer').textContent=$('finalBot').textContent='';
  if(mode==='tie')record.gapMs=Number($('gap').value);
  if(mode==='empty')for(const h of hands)game.player.guns[h].ammo=cfg.drillAmmo;
  sessions.push(record);log('start',now(),null,{playerAmmo:hands.map(h=>game.player.guns[h].ammo)});save();
- enableAudio().catch(()=>{});
+ if($('soundOn').checked)enableAudio().catch(()=>{});
  document.documentElement.classList.add('in-duel');
  $('menu').hidden=true;$('game').hidden=false;$('exit').hidden=false;$('export').open=false;
  target.style.width=target.style.height=cfg.size[distance]+'px';window.scrollTo(0,0);loop();
 }
 function clearRun(){
- cancelAnimationFrame(frame);gesture=null;cursor=null;lastMark=null;
- clearDamage();clearTimeout(replayTimer);$('replay').hidden=true;
+ cancelAnimationFrame(frame);gesture=null;cursor=null;lastMark=null;pausedAt=null;
+ $('hitMarks').replaceChildren();incomingMarks.replaceChildren();$('guideArrow').style.display='none';$('guideArrow').setAttribute('hidden','');
+ $('paused').hidden=true;$('game').classList.remove('frozen');
+ clearDamage();replayTimer.stop();$('replay').hidden=true;
  for(const osc of voices)osc.stop();
 }
 function endRun(reason){
@@ -661,7 +825,7 @@ arena.addEventListener('touchend',e=>{if(!e.target.closest('button'))e.preventDe
 arena.addEventListener('dblclick',e=>{if(!e.target.closest('button'))e.preventDefault();});
 arena.addEventListener('lostpointercapture',e=>{if(gesture?.id===e.pointerId)gesture=null;});
 arena.addEventListener('pointerdown',e=>{
- if(!game||game.phase==='done'||gesture||!e.isPrimary||e.button!==0)return;
+ if(!game||pausedAt!==null||game.phase==='done'||gesture||!e.isPrimary||e.button!==0)return;
  e.preventDefault();inputType(e.pointerType);
  const h=e.target.closest('[data-hand]')?.dataset.hand;
  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,h,early:game.phase==='waiting'};
@@ -675,6 +839,7 @@ arena.addEventListener('pointerdown',e=>{
 });
 arena.addEventListener('pointermove',e=>{
  if(!game)return;
+ if(gesture?.id===e.pointerId)gesture.travel=Math.max(gesture.travel||0,Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y));
  if(!gesture?.h&&(gesture||e.pointerType==='mouse'))cursor=mapPoint(e);
 });
 arena.addEventListener('pointercancel',e=>{
@@ -692,22 +857,27 @@ arena.addEventListener('pointerup',e=>{
  else{
    const dy=press.y-e.clientY;
    if(dy>=cfg.swipePx&&dy>=Math.abs(e.clientX-press.x))draw('player',press.h,t);
+   else if(press.h===game.player.hand&&Math.max(press.travel||0,Math.hypot(e.clientX-press.x,e.clientY-press.y))<=8)job('player','reload',press.h,t);
    else blocked(t,'player','draw','gesture',detail);
  }
  tick(t);render(t);save();
 });
 function actionButton(id,fn){
  $(id).addEventListener('pointerdown',e=>{if(record)inputType(e.pointerType);});
- $(id).onclick=()=>{if(!game||game.phase==='done')return;const t=now();tick(t);if(game.phase==='live'||game.phase==='waiting')fn(t);render(t);save();};
+ $(id).onclick=()=>{if(!game||pausedAt!==null||game.phase==='done')return;const t=now();tick(t);if(game.phase==='live'||game.phase==='waiting')fn(t);render(t);save();};
 }
-actionButton('reload',t=>job('player','reload',game.player.hand,t));
+
 for(const h of hands)actionButton(h==='left'?'pickLeft':'pickRight',t=>job('player','pickup',h,t));
 actionButton('pair',runPair);
-$('start').onclick=()=>start('free');$('learn').onclick=()=>start('learn');$('run').onclick=()=>start($('task').value);
+$('start').onclick=()=>start('free', $('level').value,$('distance').value,$('variant').value,null,'B');$('learn').onclick=()=>start('learn');$('run').onclick=()=>start($('task').value);
 $('exit').onclick=$('back').onclick=()=>endRun('menu');
 $('again').onclick=()=>{
  if(!game||game.phase!=='done'||!$('replay').hidden)return;
  const {mode,level,distance,variant,headVariant}=game;
+ if(mode==='learn'){
+   const lessonNumber=record.number;log('start_independent',now(),'player');endRun('lesson_complete');
+   $('start').click();record.afterLesson=lessonNumber;save();return;
+ }
  if(mode==='free')log('voluntary_rematch',now(),'player');
  endRun('restart');start(mode,level,distance,variant,null,headVariant);
 };
@@ -790,6 +960,21 @@ function freeOutcome(r){
  return {firstHitHeart:first===lethal&&lethal.zone==='Сердце',decisiveSide:lethal.side,zone:lethal.zone,
    firstShotHeart:shots[0]===lethal&&lethal.zone==='Сердце',opponentFired:opponent.length>0,
    replyInWindow:opponent.some(e=>shots.indexOf(e)>shots.indexOf(lethal)&&e.ms<=lethal.ms+cfg.tieMs)};
+}
+function balanceSummary(){
+ const groups=new Map();
+ for(const r of sessions){
+   if(r.mode!=='free'||r.status!=='completed'||r.comparison)continue;
+   const key=[r.level,r.distance,r.variant,r.headVariant].join('/');
+   if(!groups.has(key))groups.set(key,{level:r.level,distance:r.distance,heartVariant:r.variant,headVariant:r.headVariant,
+     completed:0,firstDamageLethal:0,answeredAfterFirstDamage:0,opponentFired:0,repliedInWindow:0,decisiveZones:{}});
+   const group=groups.get(key),out=r.result.balance;
+   group.completed++;group.firstDamageLethal+=Number(out.firstDamageLethal);
+   group.answeredAfterFirstDamage+=Number(out.answeredAfterFirstDamage);
+   group.opponentFired+=Number(out.opponentFired);group.repliedInWindow+=Number(out.replyInWindow);
+   group.decisiveZones[out.zone]=(group.decisiveZones[out.zone]||0)+1;
+ }
+ return [...groups.values()];
 }
 function heartSummary(){
  const groups=new Map();
@@ -888,7 +1073,7 @@ function report(){
    return 'Пара '+g.comparisonId+' · '+g.order+' · '+g.variant+'\nСердце '+a.heart+' · соседние зоны '+a.neighbor+' · промахи '+a.miss+' · пропуски '+a.skip+
      '\nПервое попадание завершило дуэль в сердце · '+f.firstHitHeart+' / '+f.completed+' завершённых (игрок — '+f.byPlayer+'). В этих дуэлях другая сторона успела выстрелить в '+f.opponentFired+', ответить в окне в '+f.replyInWindow+'.';
  }).join('\n\n');
- const json=JSON.stringify({version:VERSION,schema:3,parameters:cfg,sessionCount:sessions.length,counts,heartSummary:groups,headSummary:heads,sessions,observations},(k,v)=>k==='plannedCue'?undefined:v);
+ const json=JSON.stringify({version:VERSION,schema:4,parameters:cfg,sessionCount:sessions.length,counts,heartSummary:groups,headSummary:heads,balanceSummary:balanceSummary(),sessions,observations},(k,v)=>k==='plannedCue'?undefined:v);
  if($('output').value===json&&reportURL)return;
  $('output').value=json;
  if(reportURL)URL.revokeObjectURL(reportURL);
@@ -920,6 +1105,6 @@ $('copy').onclick=async()=>{
  report();try{await navigator.clipboard.writeText($('output').value);$('copyStatus').textContent='Отчёт скопирован.';}
  catch{const el=$('output');el.focus();el.select();el.setSelectionRange(0,el.value.length);$('copyStatus').textContent='Текст выделен. Скопируй его вручную.';}
 };
-window.addEventListener('pagehide',()=>endRun('pagehide'));report();
+window.addEventListener('pagehide',()=>pauseGame('pagehide'));report();
 </script></body></html>
 
