@@ -99,7 +99,7 @@ html.in-duel,html.in-duel body{overflow:hidden;overscroll-behavior:none}
 </g><path d="M-10 -34 L10 -34 L1 -24 Z" fill="#942f31"/><path d="M-15 9 H15 V13 H-15 Z" fill="#513b34"/>
 <path id="hatband" data-band d="M-12 -55 H12" stroke="#e5b476" stroke-width="2"/>
 
-<circle id="heart" data-zone="Сердце" cx="0" cy="-15" r="10" fill="#ffe0a2"/><circle data-heart-core cx="0" cy="-15" r="9" fill="#211b20"/><g class="marks" fill="#e3332f" stroke="#fff4ca" stroke-width="1" pointer-events="none"></g></g><g id="hitMarks" pointer-events="none"></g>
+<circle id="heart" data-zone="Сердце" cx="0" cy="-15" r="5" fill="#ffe0a2"/><circle data-heart-core cx="0" cy="-15" r="4.5" fill="#211b20"/><g class="marks" fill="#e3332f" stroke="#fff4ca" stroke-width="1" pointer-events="none"></g></g><g id="hitMarks" pointer-events="none"></g>
 </svg>
 <svg id="heldGun" viewBox="14 12 68 44" aria-hidden="true" hidden></svg>
 <div id="ring" hidden></div><div id="impact" hidden></div><output id="impactText" hidden></output><div id="cue">Жди сигнала</div><div id="holsters"></div>
@@ -134,7 +134,7 @@ const cfg={
   damage:{'Сердце':100,'Голова':100,'Голова · центр':100,'Голова · край':50,'Корпус':40,'Рука с пистолетом':25,'Свободная рука':15,'Нога':15,'Шляпа':0,'Пистолет':0,'Промах':0},
   headCoreScale:0.6,
   headTrials:['Голова · центр','Голова · край','Голова · центр','Голова · край'],
-  heartRadius:{A:10,B:20/3}, aimTrials:3, aimWindowMs:6000,
+  heartRadius:{A:5,B:10/3}, aimTrials:3, aimWindowMs:6000,
   bot:{novice:{reaction:1450,pace:1390,error:42},
     easy:{reaction:810,pace:860,error:29,paceMin:.62,paceRange:.76,targets:[[0,4],[9,7],[-7,-10],[0,-15],[0,-47],[-24,-12],[-39,8],[10,45],[-10,52]]},
     medium:{reaction:620,pace:690,error:22},advanced:{reaction:510,pace:535,error:18},hard:{reaction:410,pace:390,error:14}},
@@ -154,10 +154,10 @@ for(const gap of cfg.gaps) $('gap').add(new Option(gap+' мс',gap));
 $('gap').value=cfg.tieMs;
 function showBrief(){ $('brief').textContent='Средняя дистанция · '+briefs[$('task').value]; $('gapLabel').hidden=$('task').value!=='tie'; }
 $('task').onchange=showBrief;showBrief();
-$('params').textContent='Размеры (CSS px), время (мс), радиусы (CSS px). Ошибка выбора точки бота — в единицах SVG.\n'+JSON.stringify(cfg,null,2);
+$('params').textContent='Размер силуэта и разброс после выстрела (CSS px), время (мс). Радиусы сердца и ошибка выбора точки бота (единицы SVG).\n'+JSON.stringify(cfg,null,2);
 const target=$('target'), arena=$('arena'), ring=$('ring'), impact=$('impact');
 const zones=[...target.querySelectorAll('[data-zone]')].reverse();
-const arm='Рука с пистолетом', gun='Пистолет', miss='Промах';
+const arm='Рука с пистолетом', freeArm='Свободная рука', gun='Пистолет', miss='Промах';
 const label={player:'Ты',bot:'Соперник'};
 const headCenter='Голова · центр',headEdge='Голова · край';
 names.headAim='Прицельное задание · голова';
@@ -198,7 +198,7 @@ function pose(figure,hand,hat,radius){
 }
 function setHeart(figure,radius){
  figure.querySelector('[data-zone="Сердце"]').setAttribute('r',radius);
- figure.querySelector('[data-heart-core]').setAttribute('r',radius-1);
+ figure.querySelector('[data-heart-core]').setAttribute('r',radius-.5);
 }
 // UI effects share the same suspension boundary as the game clock.
 function suspendableTimer(){
@@ -232,7 +232,7 @@ function clearDamage(){
 }
 function damageFeedback(zone,before,after,hit){
  clearDamage();pose(hpFigure,game.player.hand,game.player.hat,cfg.heartRadius.A);
- const drawnZone=!game.player.hand&&zone==='Свободная рука'&&hit.x<0?arm:zone;
+ const drawnZone=!game.player.hand&&zone===freeArm&&hit.x<0?arm:zone;
  hpFigure.querySelector('[data-zone="'+drawnZone+'"]').setAttribute('data-lit','');
  $('damageLabel').textContent='−'+(before-after)+' · '+zone+' · '+before+' → '+after+' HP';
  void arena.offsetWidth;arena.classList.add('damage');
@@ -365,7 +365,7 @@ function classify(point,a){
      continue;
    }
    if(z===gun&&!a.hand || z==='Шляпа'&&!a.hat)continue;
-   if(el.isPointInFill(p))return z===arm&&!a.hand?'Свободная рука':z;
+   if(el.isPointInFill(p))return z===arm&&!a.hand?freeArm:z;
  }
  return miss;
 }
@@ -397,6 +397,9 @@ function draw(side,h,t){
  }
  return true;
 }
+function canPickUp(actor,hand){
+ return actor.hp>0&&actor.guns[hand]?.down&&(game.mode==='free'||hands.every(h=>actor.guns[h].down));
+}
 function job(side,kind,h,t){
  if(!available(t,side,kind))return false;
  const a=game[side];
@@ -405,7 +408,7 @@ function job(side,kind,h,t){
  if(kind==='reload'){
    if(!h||a.hand!==h)return blocked(t,side,kind,'holster');
    if(a.guns[h].ammo===cfg.capacity)return blocked(t,side,kind,'full');
- }else if(!hands.every(k=>a.guns[k].down))return false;
+ }else if(!canPickUp(a,h))return false;
  a.job={kind,h,end:t+(kind==='reload'?cfg.reloadMs:cfg.pickupMs)};
  log(kind+'_start',t,side,{weapon:h,ammo:a.guns[h].ammo,end:a.job.end});
  say(side,kind==='reload'?'Перезарядка…':'Поднимает револьвер…');return true;
@@ -433,7 +436,11 @@ function knock(side,t){
  if(game.mode==='free')a.justDisarmed={at:t,hand:h,busy:Boolean(a.job)};
  cancel(a,side,t,'disarmed');a.guns[h].down=true;
  log('disarm',t,side,{weapon:h,ammo:a.guns[h].ammo});a.hand=null;
- say(side,handName[h]+' · оружие выбито. '+(a.guns[other(h)].down?'Подними один револьвер.':'Свайпни от другой кобуры.'));
+ const bothDown=a.guns[other(h)].down;
+ const next=bothDown?'Подними один револьвер.':game.mode==='free'&&side==='player'
+   ?'Свайпни от другой кобуры или подними выбитый револьвер.'
+   :'Свайпни от другой кобуры.';
+ say(side,handName[h]+' · оружие выбито. '+next);
 }
 function finish(t,title,reason){
  if(game.phase==='done')return;
@@ -570,7 +577,19 @@ function applyImpact(shot,t){
  say(side,game.lastHit);
  if(zone===gun)knock(enemy,t);
  if(zone==='Шляпа')b.hat=false;
- if(zone===arm){b.wound[b.hand]=true;log('wound',t,enemy,{weapon:b.hand});say(enemy,'Ранена '+handName[b.hand]+' рука · можно сменить кобуру.');}
+ let woundedHand=null;
+ if(zone===arm)woundedHand=b.hand;
+ if(zone===freeArm){
+   // With both guns holstered, the unmirrored figure shows its right hand on screen left.
+   if(b.hand)woundedHand=other(b.hand);
+   else woundedHand=hit.x<0?'right':'left';
+ }
+ if(woundedHand){
+   b.wound[woundedHand]=true;
+   log('wound',t,enemy,{weapon:woundedHand});
+   const effect=zone===arm?' · можно сменить кобуру.':' · разброс этой руки увеличен.';
+   say(enemy,'Ранена '+handName[woundedHand]+' рука'+effect);
+ }
  if(zone!==miss){
    const mark=document.createElementNS('http://www.w3.org/2000/svg','circle');
    mark.setAttribute('cx',hit.x);mark.setAttribute('cy',hit.y);mark.setAttribute('r',side==='player'?'3.6':'6');
@@ -728,6 +747,14 @@ function help(){
  if(g.mode==='wound'||g.mode==='swap')return !g.step?'Свайп вверх от правой кобуры. Соперник попадёт в вооружённую руку.':(g.mode==='swap'?'Достань левый револьвер. ':'Продолжай правой рукой. ')+'Целься в корпус. Сравни радиус ранения.';
  if(g.mode==='drop')return ['Достань оружие и целься в револьвер соперника (слева на силуэте).','Соперник достаёт запасной револьвер.','Теперь свайпни от второй кобуры.','Подними револьвер кнопкой, дождись готовности и выстрели.'][g.step];
  if(g.mode==='empty')return g.reloaded?'Сделай выстрел из полного барабана.':g.clicked?'Коснись активной кобуры, чтобы перезарядить барабан.':'Достань револьвер, выстрели, после готовности тапни ещё раз.';
+ if(g.mode==='free'&&!g.player.hand){
+   if(g.player.job?.kind==='pickup')return 'Дождись, пока револьвер будет поднят.';
+   if(hands.some(h=>canPickUp(g.player,h))){
+     return hands.every(h=>g.player.guns[h].down)
+       ?'Выбери револьвер, чтобы поднять его.'
+       :'Свайпни от второй кобуры или подними выбитый револьвер.';
+   }
+ }
  if(!g.player.hand)return 'Проведи вверх от кобуры. Затем тапай прямо по сопернику.';
  if(g.mode==='recoil'){
    if(!g.fast&&g.player.guns[g.player.hand].ammo===0)return 'Коснись активной кобуры и снова попробуй быстрый выстрел.';
@@ -765,8 +792,8 @@ function render(t){
  $('heldGun').toggleAttribute('hidden',!a.hand||!a.hp||g.phase!=='live');
  $('heldGun').classList.toggle('left',a.hand==='left');
  $('heldGun').style.setProperty('--kick',cone.recoil/cfg.recoilRadiusPx);
- const allDown=hands.every(h=>a.guns[h].down);
- $('pickLeft').hidden=$('pickRight').hidden=!allDown;
+ $('pickLeft').hidden=!canPickUp(a,'left');
+ $('pickRight').hidden=!canPickUp(a,'right');
  $('pair').hidden=g.mode!=='tie';$('controls').hidden=g.phase==='done';$('exit').hidden=g.phase==='done';
  $('ending').hidden=g.phase!=='done'||!$('replay').hidden;
  if(g.phase==='done'){
@@ -914,7 +941,11 @@ function actionButton(id,fn){
  $(id).onclick=()=>{if(!game||pausedAt!==null||game.phase==='done')return;const t=now();tick(t);if(game.phase==='live'||game.phase==='waiting')fn(t);render(t);save();};
 }
 
-for(const h of hands)actionButton(h==='left'?'pickLeft':'pickRight',t=>job('player','pickup',h,t));
+for(const h of hands){
+ const id=h==='left'?'pickLeft':'pickRight';
+ actionButton(id,t=>job('player','pickup',h,t));
+ clickOnStationaryTouch($(id));
+}
 actionButton('pair',runPair);
 $('start').onclick=()=>start('free', $('level').value,$('distance').value,$('variant').value,null,'B');$('learn').onclick=()=>start('learn');$('run').onclick=()=>start($('task').value);
 $('exit').onclick=$('back').onclick=()=>endRun('menu');
@@ -1129,22 +1160,24 @@ $('download').download=VERSION+'.json';
 $('download').onclick=report;
 // After a holster swipe, mobile Chrome can deliver a tap without its compatibility click.
 // Activate a stationary single touch once. Leave scrolls and multitouch to the browser.
-const downloadLink=$('download');
-let downloadTouch=null;
-downloadLink.addEventListener('touchstart',e=>{
- downloadTouch=e.touches.length===1?e.touches[0]:null;
-},{passive:true});
-downloadLink.addEventListener('touchmove',e=>{
- const finger=e.touches[0];
- if(downloadTouch&&Math.hypot(finger.clientX-downloadTouch.clientX,finger.clientY-downloadTouch.clientY)>8)downloadTouch=null;
-},{passive:true});
-downloadLink.addEventListener('touchcancel',()=>{downloadTouch=null;});
-downloadLink.addEventListener('touchend',e=>{
- const start=downloadTouch,end=e.changedTouches[0];downloadTouch=null;
- if(!start||e.touches.length||start.identifier!==end.identifier||!e.cancelable)return;
- if(Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>8||document.elementFromPoint(end.clientX,end.clientY)!==downloadLink)return;
- e.preventDefault();downloadLink.click();
-},{passive:false});
+function clickOnStationaryTouch(element){
+ let touch=null;
+ element.addEventListener('touchstart',e=>{
+   touch=e.touches.length===1?e.touches[0]:null;
+ },{passive:true});
+ element.addEventListener('touchmove',e=>{
+   const finger=e.touches[0];
+   if(touch&&Math.hypot(finger.clientX-touch.clientX,finger.clientY-touch.clientY)>8)touch=null;
+ },{passive:true});
+ element.addEventListener('touchcancel',()=>{touch=null;});
+ element.addEventListener('touchend',e=>{
+   const start=touch,end=e.changedTouches[0];touch=null;
+   if(!start||e.touches.length||start.identifier!==end.identifier||!e.cancelable)return;
+   if(Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>8||document.elementFromPoint(end.clientX,end.clientY)!==element)return;
+   e.preventDefault();element.click();
+ },{passive:false});
+}
+clickOnStationaryTouch($('download'));
 $('export').ontoggle=()=>{if($('export').open)report();};
 $('copy').onclick=async()=>{
  report();try{await navigator.clipboard.writeText($('output').value);$('copyStatus').textContent='Отчёт скопирован.';}
